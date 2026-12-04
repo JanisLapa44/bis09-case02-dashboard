@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIS09 Case 02 Dashboard</title>
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#17232e; --muted:#4f5d69; --line:#d3dbe2;
+  --accent:#0b6b62; --accent-ink:#ffffff; --warn-bg:#fff3d6; --warn-ink:#5c3b00;
+  --bad-bg:#fde4e1; --bad-ink:#7a1b10; --ok-bg:#e2f1ea; --ok-ink:#0f4a2e; --chip:#e8eef3;
+  --focus:#1d4ed8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11171c; --surface:#1a2229; --ink:#e7edf2; --muted:#a8b5c0; --line:#33414c;
+    --accent:#4fc1b4; --accent-ink:#0b1a18; --warn-bg:#3d3011; --warn-ink:#ffe2a3;
+    --bad-bg:#43201b; --bad-ink:#ffc9c0; --ok-bg:#173326; --ok-ink:#bfe9d3; --chip:#26313a;
+    --focus:#8ab4ff;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11171c; --surface:#1a2229; --ink:#e7edf2; --muted:#a8b5c0; --line:#33414c;
+  --accent:#4fc1b4; --accent-ink:#0b1a18; --warn-bg:#3d3011; --warn-ink:#ffe2a3;
+  --bad-bg:#43201b; --bad-ink:#ffc9c0; --ok-bg:#173326; --ok-ink:#bfe9d3; --chip:#26313a;
+  --focus:#8ab4ff;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header.top h1{font-size:1.05rem;margin:0;flex:1 1 240px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.toc a{color:var(--accent);text-decoration:none;font-size:.85rem;padding:4px 8px;border-radius:6px;background:var(--chip)}
+main{max-width:1200px;margin:0 auto;padding:16px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:1.15rem;margin:0 0 10px}
+h3{font-size:1rem;margin:16px 0 8px}
+p{margin:6px 0;max-width:95ch}
+.muted{color:var(--muted);font-size:.9rem}
+button,select,input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:40px}
+button{cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.filters label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:4px;min-width:150px;flex:1 1 150px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{background:var(--chip);position:sticky;top:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px}
+.kpi b{display:block;font-size:1.4rem}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.flow .step{flex:1 1 120px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--chip)}
+.flow .step b{display:block;font-size:1.3rem}
+.flow .arrow{align-self:center;color:var(--muted)}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 7px;border-radius:4px;margin:1px 2px 1px 0}
+.tag.unv{background:var(--warn-bg);color:var(--warn-ink)}
+.tag.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.tag.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.tag.n{background:var(--chip);color:var(--ink)}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 12px;margin:10px 0}
+.empty{padding:12px;color:var(--muted);font-style:italic}
+details{margin:4px 0}
+summary{cursor:pointer;color:var(--accent)}
+dl.kv{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:4px 10px;margin:6px 0}
+dl.kv dt{font-weight:600;color:var(--muted)}
+dl.kv dd{margin:0}
+.chain{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.chain ol{margin:6px 0 0 18px;padding:0}
+code{font-size:.82rem;word-break:break-word}
+@media (max-width:600px){
+  dl.kv{grid-template-columns:1fr}
+  .flow .arrow{display:none}
+}
+@media print{
+  header.top,nav.toc,.filters,button{display:none!important}
+  body{background:#fff;color:#000;font-size:11px}
+  section{border:none;padding:0;margin-bottom:14px;break-inside:auto}
+  .tablewrap{overflow:visible;border:none}
+  th{position:static}
+  details{display:block}
+  details>*{display:block}
+  .tag{border:1px solid #000;background:#fff!important;color:#000!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 data-i18n="title"></h1>
+  <div role="group" aria-label="Language / Valoda">
+    <button type="button" id="btn-en" aria-pressed="true">EN</button>
+    <button type="button" id="btn-lv" aria-pressed="false">LV</button>
+  </div>
+</header>
+<nav class="toc" id="toc" aria-label="Sections">
+  <a href="#s1" data-i18n="s1"></a><a href="#s2" data-i18n="s2"></a><a href="#s3" data-i18n="s3"></a>
+  <a href="#s4" data-i18n="s4"></a><a href="#s5" data-i18n="s5"></a><a href="#s6" data-i18n="s6"></a>
+  <a href="#s7" data-i18n="s7"></a><a href="#s8" data-i18n="s8"></a><a href="#s9" data-i18n="s9"></a>
+</nav>
+<main>
+<section id="s1" aria-labelledby="h1"><h2 id="h1" data-i18n="s1"></h2><div id="case"></div></section>
+<section id="s2" aria-labelledby="h2"><h2 id="h2" data-i18n="s2"></h2><div id="flowOut"></div></section>
+<section id="s3" aria-labelledby="h3"><h2 id="h3" data-i18n="s3"></h2><div id="search"></div></section>
+<section id="s4" aria-labelledby="h4"><h2 id="h4" data-i18n="s4"></h2>
+  <p class="muted" data-i18n="matrixIntro"></p>
+  <div class="filters">
+    <label><span data-i18n="fYear"></span><select id="fYear"></select></label>
+    <label><span data-i18n="fMethod"></span><select id="fMethod"></select></label>
+    <label><span data-i18n="fData"></span><select id="fData"></select></label>
+    <label><span data-i18n="fLimit"></span><input id="fLimit" type="search" autocomplete="off"></label>
+    <label><span data-i18n="fVer"></span><select id="fVer"></select></label>
+  </div>
+  <p class="muted" id="matrixCount" aria-live="polite"></p>
+  <div id="matrixOut"></div>
+</section>
+<section id="s5" aria-labelledby="h5"><h2 id="h5" data-i18n="s5"></h2><div id="gaps"></div></section>
+<section id="s6" aria-labelledby="h6"><h2 id="h6" data-i18n="s6"></h2><div id="auditOut"></div></section>
+<section id="s7" aria-labelledby="h7"><h2 id="h7" data-i18n="s7"></h2><div id="chainsOut"></div></section>
+<section id="s8" aria-labelledby="h8"><h2 id="h8" data-i18n="s8"></h2>
+  <div id="pjSummary"></div>
+  <div class="filters">
+    <label><span data-i18n="fStage"></span><select id="fStage"></select></label>
+    <label><span data-i18n="fTool"></span><select id="fTool"></select></label>
+    <label><span data-i18n="fVres"></span><select id="fVres"></select></label>
+    <label><span data-i18n="fDec"></span><select id="fDec"></select></label>
+  </div>
+  <p class="muted" id="pjCount" aria-live="polite"></p>
+  <div id="journal"></div>
+</section>
+<section id="s9" aria-labelledby="h9"><h2 id="h9" data-i18n="s9"></h2><div id="sources"></div></section>
+</main>
+
+<script type="application/json" id="caseInfo">{
+ "case": "Case 02: Explainability in AML models",
+ "student": "G## (not supplied: code still to be confirmed with the lecturer)",
+ "case_lv": "2. gadījums: Izskaidrojamība AML modeļos",
+ "student_lv": "G## (nav norādīts: kods jāprecizē ar pasniedzēju)",
+ "question_lv": "Kuras izskaidrojamības metodes tiek izmantotas AML lēmumiem, un ko izmeklētājiem vajag no skaidrojuma?",
+ "focus_lv": "Izskaidrojamības metode × lietotāja vajadzība",
+ "caution_lv": "Atšķiriet tehnisku izskaidrojamību no pamatojuma, ko izmeklētājs var izmantot.",
+ "limits_lv": [
+  "Meklēšana: 2 datubāzes, angļu nosaukumi/anotācijas, bez gadu filtra; eksportēti tikai Q1 (Q2 un Q3 ir apakškopas).",
+  "Atlasē un auditā palīdzēja AI (Claude Code), es to pārbaudīju; galīgie lēmumi ir mani.",
+  "Matrica izgūta ar NotebookLM no 23 PDF; NotebookLM N3 lappušu numuri bija nederīgi un netiek izmantoti.",
+  "Vairums tehnisko rakstu izmanto sintētiskus vai etalona datus, tāpēc rādītāji nav salīdzināmi starp rakstiem un netiek ranžēti.",
+  "1 kandidāts tikai ar anotāciju (maksas piekļuve) un 1 nav pieejams; abi nav iekļauti matricā."
+ ],
+ "question": "Which explainability methods are used for AML decisions, and what do investigators need from an explanation?",
+ "focus": "Explainability method x user need",
+ "caution": "Distinguish technical explainability from an explanation an investigator can use.",
+ "limits": [
+  "Search: 2 databases, English titles/abstracts, no year filter; Q1 exports only (Q2 and Q3 are subsets).",
+  "Screening and audit were AI-assisted (Claude Code) and checked by me; final decisions are mine.",
+  "Matrix extracted with NotebookLM from 23 PDFs; page numbers from NotebookLM N3 were invalid and are not used.",
+  "Most technical papers use synthetic or benchmark data, so performance figures are not comparable across papers and are not ranked.",
+  "1 candidate abstract only (paywalled) and 1 unavailable; both left out of the matrix."
+ ]
+}</script>
+<script type="application/json" id="searchLog">[
+ {
+  "query_id": "Scopus_Q1",
+  "database": "Scopus",
+  "date": "2026-12-04",
+  "query_string": "TITLE-ABS-KEY((\"anti-money laundering\" OR AML OR \"money laundering\") AND (explainab* OR interpretab* OR \"explainable AI\" OR XAI OR SHAP OR LIME OR counterfactual*) AND (\"transaction monitoring\" OR \"suspicious activity\" OR investigat* OR alert*)) AND NOT TITLE-ABS-KEY(leukemia OR leukaemia OR myeloid)",
+  "filters": "none",
+  "hits": "80",
+  "exported_n": "80",
+  "ris_file": "G##_Scopus_Q1.ris"
+ },
+ {
+  "query_id": "Scopus_Q2",
+  "database": "Scopus",
+  "date": "2026-12-04",
+  "query_string": "TITLE-ABS-KEY((\"anti-money laundering\" OR AML OR \"money laundering\") AND (explainab* OR interpretab* OR \"explainable AI\" OR XAI OR SHAP OR LIME OR counterfactual*) AND (\"transaction monitoring\" OR \"suspicious activity\" OR investigat* OR alert*) AND (investigator* OR analyst* OR trust OR \"decision support\" OR \"human oversight\" OR \"human-in-the-loop\" OR usab*)) AND NOT TITLE-ABS-KEY(leukemia OR leukaemia OR myeloid)",
+  "filters": "none",
+  "hits": "26",
+  "exported_n": "26",
+  "ris_file": "G##_Scopus_Q2.ris"
+ },
+ {
+  "query_id": "Scopus_Q3",
+  "database": "Scopus",
+  "date": "2026-12-04",
+  "query_string": "TITLE-ABS-KEY((\"anti-money laundering\" OR AML OR \"money laundering\") AND (explainab* OR interpretab* OR \"explainable AI\" OR XAI OR SHAP OR LIME OR counterfactual*) AND (\"transaction monitoring\" OR \"suspicious activity\" OR investigat* OR alert*) AND (limitation* OR \"false positive*\" OR bias OR validation OR \"data quality\")) AND NOT TITLE-ABS-KEY(leukemia OR leukaemia OR myeloid)",
+  "filters": "none",
+  "hits": "39",
+  "exported_n": "39",
+  "ris_file": "G##_Scopus_Q3.ris"
+ },
+ {
+  "query_id": "WoS_Q1",
+  "database": "WoS",
+  "date": "2026-12-04",
+  "query_string": "TS=((\"anti-money laundering\" OR AML OR \"money laundering\") AND (explainab* OR interpretab* OR \"explainable AI\" OR XAI OR SHAP OR LIME OR counterfactual*) AND (\"transaction monitoring\" OR \"suspicious activity\" OR investigat* OR alert*)) NOT TS=(leukemia OR leukaemia OR myeloid)",
+  "filters": "none",
+  "hits": "40",
+  "exported_n": "40",
+  "ris_file": "G##_WoS_Q1.ris"
+ },
+ {
+  "query_id": "WoS_Q2",
+  "database": "WoS",
+  "date": "2026-12-04",
+  "query_string": "TS=((\"anti-money laundering\" OR AML OR \"money laundering\") AND (explainab* OR interpretab* OR \"explainable AI\" OR XAI OR SHAP OR LIME OR counterfactual*) AND (\"transaction monitoring\" OR \"suspicious activity\" OR investigat* OR alert*) AND (investigator* OR analyst* OR trust OR \"decision support\" OR \"human oversight\" OR \"human-in-the-loop\" OR usab*)) NOT TS=(leukemia OR leukaemia OR myeloid)",
+  "filters": "none",
+  "hits": "12",
+  "exported_n": "12",
+  "ris_file": "G##_WoS_Q2.ris"
+ },
+ {
+  "query_id": "WoS_Q3",
+  "database": "WoS",
+  "date": "2026-12-04",
+  "query_string": "TS=((\"anti-money laundering\" OR AML OR \"money laundering\") AND (explainab* OR interpretab* OR \"explainable AI\" OR XAI OR SHAP OR LIME OR counterfactual*) AND (\"transaction monitoring\" OR \"suspicious activity\" OR investigat* OR alert*) AND (limitation* OR \"false positive*\" OR bias OR validation OR \"data quality\")) NOT TS=(leukemia OR leukaemia OR myeloid)",
+  "filters": "none",
+  "hits": "16",
+  "exported_n": "16",
+  "ris_file": "G##_WoS_Q3.ris"
+ }
+]</script>
+<script type="application/json" id="flow">[
+ {
+  "scopus_exported": 80,
+  "wos_exported": 40,
+  "imported_total": 120,
+  "duplicates_merged": 35,
+  "unique_records": 85,
+  "screened_candidates": 25,
+  "fulltext_found": 23,
+  "abstract_only": 1,
+  "unavailable": 1,
+  "matrix_rows": 23,
+  "matrix_rows_verified": 0,
+  "notes": "'unavailable' is my extra field (no valid DOI, not found online). Screening (PJ-002): 85 unique records -> 25 included, 60 excluded (8 off-topic because 'AML' had another meaning, 1 proceedings listing). No matrix row is fully verified; claims were spot-checked and 10 cells audited (PJ-010).",
+  "notes_lv": "'unavailable' ir mans papildu lauks (nav derīga DOI, nav atrodams tiešsaistē). Atlase (PJ-002): 85 unikāli ieraksti -> 25 iekļauti, 60 izslēgti (8 nav par tēmu, jo 'AML' nozīmēja ko citu, 1 konferences rakstu krājuma saraksts). Neviena matricas rinda nav pilnībā pārbaudīta; apgalvojumi pārbaudīti izlases veidā un 10 šūnas auditētas (PJ-010).",
+  "overlap_note": "35 records are in both databases (Zotero merged 35 duplicates; screening file marks 35 records as source \"both\"), 45 Scopus only, 5 WoS only, 85 unique. Q2 and Q3 are narrower subsets of Q1 and were not imported.",
+  "overlap_note_lv": "35 ieraksti ir abās datubāzēs (Zotero apvienoja 35 dublikātus; atlases failā 35 ierakstiem avots \"both\"), 45 tikai Scopus, 5 tikai WoS, 85 unikāli. Q2 un Q3 ir šaurākas Q1 apakškopas un netika importētas."
+ }
+]</script>
+<script type="application/json" id="matrix">[
+ {
+  "paper_id": "P002",
+  "citation": "Zuo, Z., Jiang, Y., Liang, R., Xu, J., Jiang, H., Zhang, S., Chen, Y., & Peng, Y. (2026). A Bayesian-Optimized XGBoost Approach for Money Laundering Risk Prediction in Financial Transactions. Information, 17(4), 1–21.",
+  "doi": "10.3390/info17040324",
+  "aim": "To address alert fatigue in operational AML systems by developing a probability-driven risk-prioritization framework (BO-XGBoost) that ranks high-risk anomalies under severe class imbalance.",
+  "data_context": "Transaction dataset from the 2024 National Undergraduate Mathematical Modeling Competition (Problem B) containing 200,000 records (100,760 positive, 99,240 negative) across 14 input features; test set systematically undersampled to a realistic 5% illicit rate.",
+  "method": "XGBoost classifier integrated with Bayesian Optimization using Tree-structured Parzen Estimator (TPE), evaluated via ROC-AUC, PR-AUC, Precision@1%, and Brier Score, alongside local and global SHAP (SHapley Additive exPlanations) analyses.",
+  "key_finding": "Achieved an ROC-AUC of 0.9686, PR-AUC of 0.7253, Brier Score of 0.0796, and near-perfect Precision@1% of 1.0000, eliminating false positives at the highest priority tier while outperforming sequence-heavy deep learning baselines.",
+  "error_information": "Brier Score of 0.0796; Logistic Regression baseline yielded ROC-AUC 0.5115 and PR-AUC 0.0544; LSTM yielded Precision@1% of 0.0000.",
+  "limitation": "Dataset originates from a controlled competition environment rather than live banking systems; random partitioning introduces look-ahead bias due to lack of chronological dependencies; lacks continuous adversarial dynamics.",
+  "relevance_to_case": "Explainability methods used: Global feature importance ranking and local/global SHAP force plots. What investigators need: Feature contributions (e.g., Currency source, Destination country, Transaction amount) aligned with Financial Action Task Force (FATF) red-flag typologies to provide actionable, interpretable risk scoring that mitigates alert fatigue.",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Sections 1, 3.1, 3.4, 4.2, 5, 6, Figures 6 & 7",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 100,760 positive / 99,240 negative matches the dataset description (Section 3.1). AUDIT method: accurate.",
+  "year": "2026",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)"
+  ],
+  "journal_ref": "PJ-003 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Sourced from a controlled competition dataset with a random train/test split rather than a temporal split, introducing look-ahead bias; near-perfect Precision@1% (1.0000) reflects static structural anomalies rather than live banking environments."
+ },
+ {
+  "paper_id": "P003",
+  "citation": "Uddin, M. N., Bhuiyan, E. R., Risalat, M., Orpita, R. T., Anik, A., & Ullah, S. W. (2026). A FinCEN-Aligned Framework for Explainable Graph Neural Networks for Fraud Contagion Detection and Automated SAR Generation in U.S. Interbank Payment Networks. IEEE.",
+  "doi": "10.1109/aims71270.2026.11712793",
+  "aim": "To detect multi-hop fraud contagion across interbank payment networks and automate FinCEN-aligned Suspicious Activity Report (SAR) narrative generation with regulatory-grade explainability.",
+  "data_context": "Synthetic-real hybrid dataset derived from U.S. interbank payment records containing 4.2M transactions, 1,847 institutions, and 156K accounts over 18 months, with 12,614 labeled fraudulent chains (0.3% prevalence).",
+  "method": "FraudXGraph framework featuring Temporal Heterogeneous Graph Neural Network (T-HGNN), Contagion-Aware Message Passing (CAMP), GNNExplainer-augmented attention mechanism, structured triple extraction, and template-guided fine-tuned T5-base SAR generator.",
+  "key_finding": "Achieved F1 = 0.929 (outperforming HetGNN-AML by +3.8% and GraphSAGE by +8.4%), reduced false positives by 44.8%, achieved Fidelity⁺ = 0.924, Expert agreement κ = 0.847, SAR ROUGE-L = 0.893, 96% factual accuracy, and reduced SAR filing preparation time by 76%.",
+  "error_information": "False positive rate reduced by 44.8% relative to HetGNN-AML; rule-based baseline F1 = 0.692; ablation removing XAI regularization reduced Fidelity⁺ to 0.834.",
+  "limitation": "Needs extension to cross-border SWIFT networks, federated multi-institution training, and adversarial hardening against adaptive laundering strategies.",
+  "relevance_to_case": "Explainability methods used: GNNExplainer-augmented multi-head attention mechanism producing structured triples (source_entity, relation_type, target_entity, risk_contribution_%) and template-guided T5 natural-language SAR narratives. What investigators need: BSA audit compliance, regulatory completeness checks, factual accuracy, traceable reasoning chains, and natural-language narrative justifications (Part V reports) that cut manual preparation time.",
+  "evidence_quality": "low: synthetic-real hybrid data; some reported figures doubtful",
+  "source_location": "Abstract, Sections I, III.5, III.6, IV, V, VI, Tables I, III, IV",
+  "verified": "FALSE",
+  "verification_note": "CHECK: \"Expert agreement kappa = 0.847\" is doubtful; in the PDF 0.847 appears next to a citation [7] and in a GAT baseline table row (Abstract, Table III). Verify before use.",
+  "year": "2026",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Graph explanations (GNNExplainer, attention, paths)",
+   "LLM or narrative explanations"
+  ],
+  "journal_ref": "PJ-003 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated using 5-fold temporal cross-validation on an interbank payment network graph; metrics are specific to dynamic multi-relational payment graph topologies."
+ },
+ {
+  "paper_id": "P020",
+  "citation": "Perera, W. S., Islam, A. U., An, M. K., & Cho, H. (2026). Attention-Guided Subgraph Analysis for Interpretable Cryptocurrency Anti-Money Laundering. Sam Houston State University.",
+  "doi": "10.1109/imns67862.2026.11655313",
+  "aim": "To uncover hidden money laundering motifs in Bitcoin transaction networks using Graph Neural Networks and dual-perspective explainability to provide actionable insights for forensic AML investigations.",
+  "data_context": "Elliptic Bitcoin transaction dataset comprising 203,769 transaction nodes and 234,355 directed edges across 49 time steps (2.23% illicit, 20.62% licit, 77.15% unlabeled).",
+  "method": "Evaluates GCN, GAT, Graphormer, and GATv2Conv architectures; extracts BFS attention-guided k-hop subgraphs combined with post-hoc GNNExplainer mask optimization and structural laundering motif analysis (fan-in, fan-out, gather-scatter, scatter-gather, cycles).",
+  "key_finding": "GATv2Conv achieved superior classification performance: Accuracy 0.9711, Precision 0.9586, Recall 0.9620, Silhouette score −0.1177, and Davies–Bouldin index 1.1320; successfully mapped recurring structural motifs.",
+  "error_information": "GCN baseline accuracy 0.9342, precision 0.9304, recall 0.9332; GATv2Conv Silhouette score is −0.1177 due to high cluster overlap in complex transaction graphs.",
+  "limitation": "High proportion of unlabeled transactions (77.15%) in the Elliptic dataset; reliance on user-defined top-m edge filtering parameters during graph expansion; future work needed for centrality metrics.",
+  "relevance_to_case": "Explainability methods used: Mean attention coefficients from multi-head attention (topological filter for representation learning) cross-examined with GNNExplainer post-hoc counterfactual edge/node masks. What investigators need: Reduced search space/noise, multi-hop subgraphs isolating minimal causal substructures, and visual correlation between model attention and structural laundering patterns (hubs, cycles, smurfing collections).",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Sections I, III.1, III.2, III.C, III.E, IV.A, IV.B, IV.C, IV.D, V, Table I",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: \"counterfactual masks\" wording is the paper's own (Section III). AUDIT data_context: partly accurate. AUDIT key_finding: partly accurate.",
+  "year": "2026",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Graph explanations (GNNExplainer, attention, paths)"
+  ],
+  "journal_ref": "PJ-003 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on the Elliptic Bitcoin node-classification benchmark; embedding separability and clustering metrics apply specifically to cryptocurrency transaction networks."
+ },
+ {
+  "paper_id": "P031",
+  "citation": "Adamyk, B., Benson, V., Shevchuk, R., Al-Khateeb, H., Grydzhuk, D., & Adamyk, O. (2026). Detecting Suspicious Transactions in Blockchain Networks Using Temporal Graph AI. IEEE.",
+  "doi": "10.1109/acit69831.2026.11700079",
+  "aim": "To design an explainable AI framework modeling blockchain transactions as time-evolving networks to prioritize suspicious activity for human analyst review and triage.",
+  "data_context": "Elliptic Bitcoin benchmark (203,769 transactions across 49 time steps; 4,545 illicit, 42,019 licit), Elliptic2 dataset (122,000+ subgraphs), and Ethereum phishing address datasets.",
+  "method": "Comparative evaluation of XGBoost and Temporal Graph Attention Network (TGAT/TGN/GCN), pairing SHAP values for XGBoost feature contributions and GNNExplainer for TGAT subgraphs, while logging attention weights separately.",
+  "key_finding": "XGBoost achieved F1 = 0.85, ROC-AUC = 0.97, and Precision@50 = 0.76, outperforming static GCN (F1 = 0.63, Precision@50 = 0.68); TGAT achieved F1 = 0.75, TGN F1 = 0.77.",
+  "error_information": "Static GCN F1 = 0.63; precision collapses sharply around timestep 43 across all models due to an abrupt dark-market shutdown concept drift; TGAT attention weights showed weak correlation with GNNExplainer edge importance (Spearman ρ ≈ 0.31).",
+  "limitation": "Limited label quality (2% illicit, 77% unlabeled); performance degradation under unannounced concept drift; attention weights cannot serve as standalone explanations; SHAP/GNNExplainer do not establish causality.",
+  "relevance_to_case": "Explainability methods used: SHAP values for feature attribution on tabular XGBoost models, GNNExplainer subgraphs (3–5 hop chains) for TGAT, and logged attention weights (diagnostic only). What investigators need: Ranked triage lists (Precision@k), traceable feature reasons (e.g., 24-hour counterparty velocity and fan-out ratios), recent transaction timelines, transaction hashes for provenance tracing, and calibrated uncertainty preservation rather than binary verdicts.",
+  "evidence_quality": "low: public benchmark; graph results partly projected, not measured",
+  "source_location": "Abstract, Sections I, II.3, III.1, III.5, IV.2, V.2, V.3, V.4, VI",
+  "verified": "FALSE",
+  "verification_note": "EDITED: NotebookLM citation had a wrong title (\"Detecting Suspicious Transactions on Blockchain: An Explainable AI Framework\"); corrected to the title on page 1 of the PDF.",
+  "year": "2026",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)",
+   "Graph explanations (GNNExplainer, attention, paths)"
+  ],
+  "journal_ref": "PJ-003 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Strict temporal split (steps 1–34 train, 35–49 test); TGAT/TGN figures are projected from Ethereum margins rather than empirical runs on Elliptic, and performance drops sharply at timestep 43 concept drift. [Check: Confirmed and important: TGAT/TGN results are estimated projections from Ethereum studies, not real runs (marked * in the results table).]"
+ },
+ {
+  "paper_id": "P032",
+  "citation": "Diaz, J., Alsadoon, A., Jerew, O. D., Osman, A. H., Aljahdali, H. M., Abuobieda, A., & Elsafi, A. (2025). Dynamic Trust Modulation and Human Oversight in AI-Driven AML Systems: A Conceptual Framework for Compliance. IEEE.",
+  "doi": "10.14569/ijacsa.2025.0161209",
+  "aim": "To introduce the Dynamic Trust Modulation (DTM) framework conceptualizing how trust, decision fatigue, explainability (XAI), and human oversight interact within AML transaction monitoring workflows.",
+  "data_context": "Systematic literature review synthesizing 61 academic/regulatory sources (2020–2025), AUSTRAC regulatory expectations, and banking case studies (Westpac, CBA, IDB Bank, Santander, Bunq, Chainalysis).",
+  "method": "Systematic literature review and Design Science Research (DSR) framework development mapping 7 interaction domains (Trust Calibration, Explainability, False Positives, Oversight, Feedback Loops, Regulatory Compliance, Situational Awareness) and modeling feedback-driven trust modulation loops.",
+  "key_finding": "High false-positive rates (>90–95%) cause decision fatigue and trust depletion; trust can be restored through XAI tools (SHAP, LIME, visual dashboards) and feedback-driven model updates; IDB Bank achieved a 60% manual review workload reduction.",
+  "error_information": "False positive rates in traditional and AI AML systems frequently exceed 90–95%; major enforcement fines due to governance failures (CBA 700M AUD, Westpac 1.3B AUD).",
+  "limitation": "Framework remains conceptual and grounded in Australian regulatory guidelines; lacks primary empirical testing or quantitative validation on operational banking log data across multiple jurisdictions.",
+  "relevance_to_case": "Explainability methods used: SHAP values, LIME, decision trees, time-frequency feature engineering, and visual case-management dashboards. What investigators need: Clear decision rationale, contextual clarity, actionable transparency, workflow-integrated visualizations, and structured feedback loops to manage alert fatigue, justify Suspicious Matter Reports (SMRs) under AUSTRAC 'reasonable grounds', and calibrate cognitive trust.",
+  "evidence_quality": "low: conceptual framework from literature, no own data",
+  "source_location": "Abstract, Sections I, II.3, III, IV.1, VI.E, VI.F, VII, XII, XII.A, Tables I, IV, VI, VII, VIII, IX, XIII, XIV, XVIII",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 61 literature sources matches the PDF. AUDIT key_finding: accurate.",
+  "year": "2025",
+  "data_type": "Conceptual or literature review",
+  "xai_groups": [
+   "Stakeholder or requirements study"
+  ],
+  "journal_ref": "PJ-003 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Conceptual framework without primary quantitative benchmark experiments or empirical dataset testing."
+ },
+ {
+  "paper_id": "P033",
+  "citation": "Rodin, I., & Jelinska, J. (2025). Enhanced Anti-Money Laundering Transaction Monitoring via Fuzzy Equivalence in Rule-Based Systems. Springer (EUSFLAT 2025).",
+  "doi": "10.1007/978-3-031-97228-7_22",
+  "aim": "To prove that a parsimonious, lean fuzzy logic system using fuzzy equivalence relations can enhance traditional Boolean rule-based AML transaction monitoring by accommodating transaction uncertainties and mitigating threshold manipulation.",
+  "data_context": "Proprietary synthetic dataset generated via statistical simulation and manual refinement, modeling authentic banking behaviors across 800,000 transaction rows and 3,000 unique accounts over 3 months.",
+  "method": "Minimal fuzzy rule design framework incorporating flexible membership functions, semantic variable transformations, and metric-based fuzzy equivalence relations, evaluated via a 4-day sliding window (cutoff 0.8) against a Boolean rule baseline.",
+  "key_finding": "Fuzzy rule system increased recall by 11.61 percentage points (from 54.06% to 65.67%) with a minimal precision trade-off (50.38% vs. 51.42%), significantly reducing false negatives.",
+  "error_information": "Precision experienced a marginal decline of 1.04 percentage points (from 51.42% to 50.38%); industry precision in rule-based systems is often as low as 10%.",
+  "limitation": "Tested on a proprietary synthetic dataset; requires empirical validation on larger real-world banking datasets; categorical fuzzification and T-norm hyperparameter optimization require further research.",
+  "relevance_to_case": "Explainability methods used: Inherently interpretable linguistic variables in rule antecedents, flexible membership functions, and continuous similarity scoring. What investigators need: Parsimonious, transparent, and auditing-friendly logic that provides prioritized continuous similarity rankings for alert triage without rigid binary cutoffs or black-box opacities.",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Sections 1, 2, 3, 5.3, 6.1, 6.2, 7.1, 9, 10, Table 1",
+  "verified": "FALSE",
+  "verification_note": "AUDIT method: accurate.",
+  "year": "2025",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Interpretable by design or proxy model"
+  ],
+  "journal_ref": "PJ-003 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on a proprietary synthetic dataset using a 4-day sliding window setup; continuous similarity scoring and dataset definitions are proprietary."
+ },
+ {
+  "paper_id": "P039",
+  "citation": "Gerlings, J., Keramidis, P., Shollo, A., & Constantiou, I. (2026). Explainable AI in Context: Investigating How AI Use Cases Shape Stakeholders' Use in High-Stakes Organizations. Information Systems Journal.",
+  "doi": "10.1111/isj.70059",
+  "aim": "To investigate how AI use cases determine stakeholders' proximity to and trust in an AI model, shaping their use of explainable AI tools in transaction monitoring for AML detection.",
+  "data_context": "Two-year collaboration with a European financial institution evaluating a Random Forest classifier (TMM) operating on 100+ features with a reported 95% false-positive rate, utilizing field notes, development docs (~100 PDF pages), and two rounds of semi-structured interviews (23 and 18 interviews) with data scientists, coordinators, investigators, controllers, and risk/compliance managers.",
+  "method": "Interpretive qualitative case study analyzing 4 AI use cases in transaction monitoring; evaluates post-hoc local and global feature-based explainability frameworks (SHAP and LIME plots) via axial/selective coding.",
+  "key_finding": "Stakeholders' proximity to the AI model dictates different dimensions of trust and distinct explainable AI uses across data scientists, investigators/capacity planners, process controllers, and risk/compliance officers.",
+  "error_information": "Baseline rule-based scenario alerts yielded a 95% false-positive rate; underlying TMM model error metrics are not quantitatively reported beyond a risk score of 1–100 based on SAR similarity.",
+  "limitation": "Single case study conducted within a single European financial institution, limiting immediate generalizability across other regulated domains or jurisdictions.",
+  "relevance_to_case": "Explainability methods used: SHAP (global/local plots: waterfall, beeswarm, mean SHAP, scatter) and LIME (local plots). What investigators need: Clear, human-relatable language translating technical feature plots into risk probabilities, contextual clarity to spotlight risky features for alert triage, calibration of human judgment against model output, and alignment with regulatory risk appetites.",
+  "evidence_quality": "high: 2-year field study, 41 interviews, real bank",
+  "source_location": "Abstract, Sections 1, 3, 3.1, 3.2, 4, 5, 5.1–5.5, 6, Table 2, Table 3, Appendices D–I",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 23 interviews in round 1 and the 95% false-positive figure match the PDF (Section 3).",
+  "year": "2026",
+  "data_type": "Qualitative (interviews, case study)",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)",
+   "Stakeholder or requirements study"
+  ],
+  "journal_ref": "PJ-004 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Qualitative case study focusing on stakeholder perceptions and XAI usage; lacks quantitative predictive benchmarks. [Check: Spot-checked: 41 interviews (23 + 18) and ~78 h of recordings match the PDF.]"
+ },
+ {
+  "paper_id": "P040",
+  "citation": "Mazumder, P. T. (2026). Explainable and fair anti-money laundering models using a reproducible SHAP framework for financial institutions. Discover Artificial Intelligence, 6, 262.",
+  "doi": "10.1007/s44163-026-00944-7",
+  "aim": "To design a reproducible AML detection pipeline that maximizes recall of suspicious transactions under extreme class imbalance while maintaining operationally manageable alert volumes, fairness across proxy groups, and regulatory auditability.",
+  "data_context": "Statistically validated 10,000-record synthetic AML dataset generated using Gaussian Copula from Synthetic Data Vault (SDV) and Faker, reflecting retail banking flows with 1–2% target AML prevalence (evaluating test splits of 360,000 records).",
+  "method": "Imbalance-aware training of Random Forest, Multilayer Perceptron (MLP), Logistic Regression, and XGBoost classifiers; F_2-optimized capacity-constrained threshold tuning; Platt scaling / Isotonic regression probability calibration; TreeSHAP and KernelSHAP for global/local explainability; Equalized Odds post-processing for fairness.",
+  "key_finding": "Random Forest achieved superior PR-AUC (0.741 vs. MLP 0.689); capacity-constrained F_2-threshold tuning increased AML recall from 0.00 (at default 0.5 threshold) to over 90% while keeping alert volumes governed; post-processing reduced Equal Opportunity gaps across age/regional proxies.",
+  "error_information": "Baseline Random Forest at default 0.5 threshold yielded 0.00 precision and 0.00 recall for AML class (10,839 missed cases out of 360,000 test records); Brier score calibration improved probability reliability.",
+  "limitation": "Relies on synthetic data generated via Gaussian Copula, which may not fully capture complex tail dependencies, rare-event multi-hop interactions, evolving typologies, or protected attributes; KernelSHAP is computationally intensive for large deployments.",
+  "relevance_to_case": "Explainability methods used: TreeSHAP (for Random Forest) and KernelSHAP (for MLP), producing global beeswarm plots, feature-importance bar charts, interaction plots, and local waterfall plots. What investigators need: Documented threshold governance under capacity constraints, actionable case-level narratives for false positives and false negatives, transparent feature-contribution attribution (e.g., transaction amount, 30-day frequency, geo-risk index) to support model risk management (SR 11–7) and BSA/FATF auditability.",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Sections 1, 1.1, 2, 3.1–3.5, 4.1, 4.4, 5.1–5.3, 5.4, 5.8, 6.1–6.5, 8, 8.4, Tables 1–6, Figures 1–5",
+  "verified": "FALSE",
+  "verification_note": "CHECK: the paper itself is inconsistent; it describes a 10,000-record dataset but reports test tables with 360,000 records (10,839 AML). NotebookLM reported both correctly; note the inconsistency as a limitation.",
+  "year": "2026",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)"
+  ],
+  "journal_ref": "PJ-004 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on copula-generated synthetic data using capacity-constrained F2-thresholding (alerts/10k); performance metrics reflect specific operational capacity constraints."
+ },
+ {
+  "paper_id": "P041",
+  "citation": "Narasapuram, N. K., Shah, S. A. A., Shiratuddin, M. F., & Sohel, F. (2026). Explainable artificial intelligence models for detecting suspicious bank transactions. International Journal of Machine Learning and Cybernetics, 17(111), 1–31.",
+  "doi": "10.1007/s13042-026-02994-w",
+  "aim": "To develop a unified, dual-layered framework combining intrinsic and post-hoc XAI techniques to detect both fraud and money laundering activities simultaneously while providing auditable, regulator-friendly explanations.",
+  "data_context": "Custom synthetic dataset of 50,000 financial transaction records (generated using Python and Faker) containing multi-label targets: 12% fraud, 10% AML, and 6% overlapping fraud+AML, incorporating over 30 transaction, account, and customer behavior attributes.",
+  "method": "Supervised classifiers (Random Forest, SVM, LightGBM Gradient Boosting) evaluated via 4-fold stratified cross-validation; feature selection via Recursive Feature Elimination (RFE) with LightGBM (top 10 features); post-hoc explainers (SHAP, LIME, Shapley-Lorenz values); intrinsic explainers (Decision Trees, Logistic Regression coefficient plots).",
+  "key_finding": "Gradient Boosting achieved the highest F_1-score for fraud (0.78), Random Forest performed best for AML (F_1 = 0.63), and both achieved F_1 = 1.00 on combined AML+Fraud; Shapley-Lorenz values normalized feature contributions; a strong structural overlap between fraud and AML features was demonstrated.",
+  "error_information": "Baseline/traditional classifiers (Logistic Regression, Decision Trees) in prior literature/benchmarks yielded lower F_1-scores (0.39–0.62); LightGBM with top 10 features alone achieved 49% accuracy for fraud and 72% for AML prior to full model optimization.",
+  "limitation": "Tested exclusively on a synthetic dataset due to strict privacy regulations preventing real banking data sharing; model performance may vary on live, highly imbalanced production transaction streams.",
+  "relevance_to_case": "Explainability methods used: SHAP (summary plots), LIME (local feature importance and probability bars), Shapley-Lorenz values (normalized 0–1 scale via Lorenz zonoids), and Intrinsic models (Decision Tree rules, Logistic Regression coefficient plots). What investigators need: Feature-level justifications (e.g., risk score, transaction anomaly score, frequency indicator, compliance flag) to validate alerts, understand cross-domain linkages between fraud and AML, satisfy regulatory scrutiny (AUSTRAC/AFCX), and enable counterfactual \"what-if\" boundary analysis during case reviews.",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Sections 1, 3, 3.1–3.3, 4.1–4.3, 5, Tables 1–13, Figures 3–23",
+  "verified": "FALSE",
+  "verification_note": "CHECK: F1 = 1.00 for combined AML+Fraud could not be found in the PDF text (results tables are images). Verify against the tables before use.",
+  "year": "2026",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)"
+  ],
+  "journal_ref": "PJ-004 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated via 4-fold stratified cross-validation on a multi-label synthetic dataset with artificial overlap between fraud and AML; cross-validation design differs from standard real-world transaction streams."
+ },
+ {
+  "paper_id": "P042",
+  "citation": "Tair, B. (2026). Explainable Machine Learning for Risk-Based Transaction Monitoring. 2026 IEEE 6th International Conference on Smart Information Systems and Technologies (SIST), 1–6.",
+  "doi": "10.1109/sist61674.2026.11596060",
+  "aim": "To build an interpretable, risk-based machine learning transaction monitoring framework using gradient boosting to detect illicit transactions, reduce false positives, and provide transparent decision support for AML compliance.",
+  "data_context": "PaySim synthetic mobile money dataset containing 6,362,620 transactions over 744 hourly steps (0.13% fraud rate / 8,213 fraud cases), with engineered behavioral features (amount-to-balance ratio, balance delta, peer amount ratio, 24h velocity); evaluated on a 70/30 chronological time-split (1,908,786 test transactions).",
+  "method": "Logistic Regression with class weighting, Random Forest, and XGBoost classifier trained on a 30% subsample with time-split validation; global and local SHAP (SHapley Additive exPlanations) interpretability analysis.",
+  "key_finding": "XGBoost achieved AUC of 0.999, placing 99% of fraud cases in the top high-risk segment with a False Positive Rate of 0.05% (reducing unnecessary alerts by >99%); Random Forest achieved fraud F_1 = 0.97 and Recall = 0.94; Logistic Regression yielded Recall = 0.94 but Precision = 0.03 (F_1 = 0.05).",
+  "error_information": "Logistic Regression precision was 0.03 (F_1 = 0.05) due to extreme false positives; standard rule-based flag (isFlaggedFraud) demonstrated low recall (\u003c0.2%) for fraudulent transfers.",
+  "limitation": "Evaluated on synthetic PaySim data which lacks real-world customer profiles, network graph topology, cross-channel signals, and dynamic evolving adversarial tactics; near-perfect AUC (0.999) may reflect artificial dataset artifacts.",
+  "relevance_to_case": "Explainability methods used: Global SHAP feature importance bar plots and local SHAP individual transaction explanations. What investigators need: Transparent, legally sound decision support explaining specific high-risk triggers (e.g., transaction-to-balance ratio, balance delta, origin/destination account balance changes), clear risk-tier segmentation (\u003c0.0005% low risk vs. >72% high risk) for automated triage, and audit-ready justifications for regulatory reporting.",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Sections I, II.1–II.6, III.1–III.5, IV.A–IV.C, V, VI, Figure 1",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: AUC 0.999 and 1,908,786 test transactions match the PDF. AUDIT data_context: partly accurate.",
+  "year": "2026",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)"
+  ],
+  "journal_ref": "PJ-004 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on PaySim synthetic mobile-money data with a 70/30 chronological time-split on a 30% subsample; near-perfect AUC (0.999) reflects synthetic dataset artifacts."
+ },
+ {
+  "paper_id": "P046",
+  "citation": "Kuiper, O., van den Berg, M., van der Burgt, J., & Leijnen, S. (2022). Exploring Explainable AI in the Financial Sector: Perspectives of Banks and Supervisory Authorities. In L. A. Leiva et al. (Eds.), BNAIC/Benelearn 2021, CCIS 1530, pp. 105–119. Springer Nature Switzerland AG.",
+  "doi": "10.1007/978-3-030-93842-0_6",
+  "aim": "To investigate the perspectives of Dutch supervisory authorities and commercial banks regarding the required scope and application of explainable AI (xAI) across financial use cases, including Anti-Money Laundering (AML).",
+  "data_context": "Qualitative study based on semi-structured interviews with domain and technical experts across 3 major Dutch commercial banks (each with >1M clients) and 2 supervisory authorities (including De Nederlandsche Bank); AML use case evaluated a bank's correspondent banking ML system (deduplication + classification algorithms).",
+  "method": "Qualitative semi-structured interviews and cross-stakeholder comparative analysis evaluating 10 underpinning information types for xAI across process-based vs. outcome-based, and local vs. global dimensions.",
+  "key_finding": "A structural disparity exists between supervisory authorities (who desire full transparency across all 10 information types, including model design, training data, and process governance) and banks (who focus xAI narrowly on local outcome/feature explanations for internal investigators); AML ML models significantly reduced both false positives and false negatives compared to rule-based systems.",
+  "error_information": "High false positive and false negative rates in legacy rule-based threshold systems; quantitative model error metrics for the ML system are not explicitly disclosed.",
+  "limitation": "Preliminary qualitative study limited to 3 banks and 2 supervisory authorities in the Netherlands; does not provide quantitative benchmark experiments or technical validation of specific xAI tools.",
+  "relevance_to_case": "Explainability methods used: SHAP (used to output feature importance for flagged correspondent banking transactions) alongside broader process/outcome documentation. What investigators need: Local feature attributions (most relevant transaction features leading to flagging) to assist manual verification, transition support from fixed rule thresholds to probabilistic feature thinking, and comprehensive process/governance documentation to satisfy supervisory authority audits under controlled business operations.",
+  "evidence_quality": "medium: interviews at 5 Dutch institutions",
+  "source_location": "Abstract, Sections 1, 2, 3.1, 3.2, 4.3, 4.4, 5, Table 1",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: SHAP output given to the investigator in the AML use case matches the PDF (Section 4).",
+  "year": "2022",
+  "data_type": "Qualitative (interviews, case study)",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)",
+   "Stakeholder or requirements study"
+  ],
+  "journal_ref": "PJ-004 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Qualitative study across Dutch financial institutions; does not report primary quantitative model benchmark experiments. [Check: CHECK: \"21 experts\" not found in the PDF text; paper only says interviews with employees of 5 organisations. Treat the number as unverified.]"
+ },
+ {
+  "paper_id": "P047",
+  "citation": "Pirmorad, E. (2025). Exploring the In-Context Learning Capabilities of LLMs for Money Laundering Detection in Financial Graphs. 2025 IEEE International Conference on Data Mining Workshops (ICDMW), 174–179.",
+  "doi": "10.1109/icdmw69685.2025.00026",
+  "aim": "To explore the feasibility of using Large Language Models (LLMs) as in-context reasoning engines over k-hop subgraphs extracted from financial knowledge graphs to classify suspicious transactions and generate human-readable explanations.",
+  "data_context": "IBM AML Synthetic Dataset (AML HI Small), extracting k-hop (2-hop) subgraphs centered around transaction edges; evaluated on a balanced set of 2,000 serialized subgraphs (1,000 laundering, 1,000 non-laundering) covering 8 canonical laundering typologies (e.g., fan-out, fan-in, gather-scatter, scatter-gather, simple cycle, bipartite, stack).",
+  "method": "Edge-centric subgraph extraction, textual serialization of graph nodes/edges/metadata, and 8-shot in-context learning prompting with GPT-4o (temperature = 0) incorporating canonical laundering pattern demonstrations and non-suspicious controls; evaluated via 1,000 bootstrap resamples for 95% confidence intervals.",
+  "key_finding": "Demonstrated that few-shot LLMs can emulate analyst reasoning, identify structural red flags, and achieve high classification accuracy on organized graph typologies (highest on fan-out/fan-in, intermediate on gather-scatter/cycles, lower on random/stack); bootstrap resampling provided stable performance confidence intervals.",
+  "error_information": "Performance variability and lower accuracy observed on complex or less structured patterns (e.g., random, bipartite, stack subgraphs); exact quantitative error/accuracy values are represented via bootstrap resamples in summary figures/tables.",
+  "limitation": "High computational cost and latency of LLM inference make standalone deployment unfeasible for large-scale transaction streams; evaluated on a synthetic balanced dataset (2,000 cases) rather than real-world highly imbalanced data.",
+  "relevance_to_case": "Explainability methods used: In-context learning (few-shot prompting) generating natural language rationales, structural pattern identification (e.g., gather-scatter, fan-out), and textually serialized k-hop subgraph traces. What investigators need: Human-readable, analyst-style natural language rationales (2–3 sentence explanations) explaining multi-hop transaction flows, identification of specific laundering typologies (e.g., layering via gather-scatter or fan-out dispersion), and transparent, auditable graph reasoning without black-box embeddings.",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Sections I, II.1–II.3, III.1–III.3, IV, Figures 1–3",
+  "verified": "FALSE",
+  "verification_note": "EDITED: key_finding said 'zero-shot/few-shot'; the paper only uses few-shot prompting (8 suspicious + 4 non-suspicious examples). Removed 'zero-shot'. GPT-4o confirmed in the PDF.",
+  "year": "2025",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "LLM or narrative explanations"
+  ],
+  "journal_ref": "PJ-004 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on a balanced 1:1 synthetic subgraph sample (2,000 cases) serialized into text prompts for LLM in-context reasoning; ignores real-world class imbalance."
+ },
+ {
+  "paper_id": "P052",
+  "citation": "Capozzi, A., Vilella, S., Moncalvo, D., Fornasiero, M., Ricci, V., Ronchiadin, S., & Ruffo, G. (2025). FlowSeries: flow analysis on financial networks. Applied Network Science.",
+  "doi": "10.1007/s41109-025-00711-0",
+  "aim": "To introduce FlowSeries, a top-down search and flow analysis methodology to explore transaction data, detect anomalous transaction flows, and identify suspicious actors over time without relying on predefined patterns or labeled data.",
+  "data_context": "Anonymized dataset of 80 million cross-border banking transactions over a 15-month period (September 2021–November 2022) provided by Intesa Sanpaolo (ISP) Bank.",
+  "method": "FlowSeries top-down graph search methodology and temporal network analysis aggregated structurally by ISO country codes, Bank Identifier Codes (BIC), or IBAN account numbers.",
+  "key_finding": "Successfully identified anomalous transaction flows and potential sanctions evasion corridors (e.g., involving Russia and intermediate jurisdictions) across millions of cross-border transactions while providing transparent, interpretable path visualizations for Anti-Financial Crime (AFC) investigators.",
+  "error_information": "Execution time benchmarks are reported (e.g., country network flow searches take ~1–7 seconds, while top BIC out-degree searches take ~400 seconds); specific predictive error metrics like F1 or precision are not reported because it is an exploratory/unsupervised search tool.",
+  "limitation": "Requires an analyst to specify a root starting node for investigation. Relies heavily on analyst expertise to define starting points and interpret paths. Does not automatically or autonomously label transactions.",
+  "relevance_to_case": "Explainability methods used: Structural graph flow visualization and path tracing (FlowSeries) offering full algorithmic transparency rather than black-box outputs. What investigators need: Interpretable, traceable transaction flow paths to satisfy regulatory transparency standards and gather sufficient evidence to initiate formal investigations and file Suspicious Activity Reports (SARs).",
+  "evidence_quality": "medium: real bank data (80M), exploratory, no accuracy metrics",
+  "source_location": "Abstract, Introduction, Section 2 (Network analysis for AFC and AML), Section 4 (Data), Section 5 (Results), Section 6 (Conclusions and future work), Appendix A",
+  "verified": "FALSE",
+  "verification_note": "EDITED: NotebookLM citation had a wrong title ('FlowSeries: top-down flow analysis for financial transaction networks'); corrected to the title on page 1 of the PDF. 80 million transactions from Intesa Sanpaolo confirmed. AUDIT key_finding: partly accurate.",
+  "year": "2025",
+  "data_type": "Real bank data",
+  "xai_groups": [
+   "Graph explanations (GNNExplainer, attention, paths)"
+  ],
+  "journal_ref": "PJ-005 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Unsupervised exploratory graph flow search tool evaluated on cross-border banking data for sanctions evasion; does not output binary classification labels or error metrics."
+ },
+ {
+  "paper_id": "P056",
+  "citation": "Tatulli, M. P., Paladini, T., D'Onghia, M., Carminati, M., & Zanero, S. (2023). HAMLET: A Transformer Based Approach for Money Laundering Detection. In International Conference on Cyber Security Cryptography and Machine Learning (pp. 234–250). Springer, Cham.",
+  "doi": "10.1007/978-3-031-34671-2_17",
+  "aim": "To develop HAMLET, a scalable hierarchical transformer deep learning model to detect money laundering patterns across sequential financial transaction histories.",
+  "data_context": "Synthetic capital market dataset (Amaretto dataset) comprising 29,704,090 transactions by 400 financial institutions over 60 days (12 weeks), containing 0.274% (81,269) anomalous transactions across 5 laundering schemes.",
+  "method": "HAMLET framework combining a Feature Encoding Module, Data Preprocessing Module, Transaction Encoder Transformer, Sequence Encoder Transformer (BERT/ELMo embeddings), Neural Classification Head, and a pedagogical Decision Tree proxy model for interpretability.",
+  "key_finding": "Achieved up to 99% precision (0.9752 precision, 0.9978 recall, 0.9864 F-score) in binary classification and up to 95% precision/accuracy (MCC 0.9447) in multi-class classification across 5 laundering patterns, outperforming LSTM, Autoencoder, Random Forest, Isolation Forest, and Extended Isolation Forest.",
+  "error_information": "In binary classification, Autoencoder failed (MCC 0.0725, F-score 0.1536) and Isolation Forest failed (MCC 0.0305). In multi-class classification, class 5 (rounded amounts) had the lowest performance across models (macro ROC-AUC = 0.98 for HAMLET vs 0.91 for LSTM and 0.87 for RF).",
+  "limitation": "Tested on a synthetic dataset. Interpretability is derived via a pedagogical Decision Tree proxy model rather than direct internal transformer attention analysis, which is accurate only to a certain extent.",
+  "relevance_to_case": "Explainability methods used: Pedagogical Decision Tree proxy model trained on transformer predictions to extract Feature Importance (FI). What investigators need: Clear, transparent, and easy-to-interpret explanations of model outputs (e.g., key feature contributions like Originator, Product Class, Amount) to support the fraud investigation process.",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Section 1, Section 3, Section 4.1, Section 4.3, Section 4.4, Section 4.5, Section 5, Tables 2, 3, 5, 6",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 29,704,090 transactions, 400 institutions, 60 days match the PDF (Section 4.1). AUDIT key_finding: accurate.",
+  "year": "2023",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Interpretable by design or proxy model"
+  ],
+  "journal_ref": "PJ-005 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on synthetic capital market trading sequences using Early Stopping and controlled undersampling ratios (5:1 optimal training ratio); metrics depend on sequence-length windowing."
+ },
+ {
+  "paper_id": "P058",
+  "citation": "Kungu, C. O., Senagi, K., & Omondi, E. (2026). Hybrid deep learning for anti-money laundering: Unsupervised detection of emerging schemes via feature fusion and explainable artificial intelligence. Machine Learning with Applications, 23, 100856.",
+  "doi": "10.1016/j.mlwa.2026.100856",
+  "aim": "To develop a hybrid AML framework fusing rule-based heuristics, Variational Autoencoder (VAE) latent behavioral features, and Graph Neural Network (GNN) network topology features for semi-supervised anomaly detection and explainability.",
+  "data_context": "Real-world dataset of 54,258 (cleaned to 53,783) SWIFT cross-border payment transaction records from an East African commercial bank over 9 months in 2024 across 16 currencies.",
+  "method": "Multi-view feature fusion (7 rule features, 8 VAE latent embeddings, 8 GNN embeddings) reduced to 9 features via Mutual Information selection, followed by semi-supervised One-Class SVM (OCSVM) trained on non-flagged clean data, evaluated against Isolation Forest and Local Outlier Factor (LOF), with SHAP value interpretability.",
+  "key_finding": "OCSVM with RBF kernel achieved 99.63% Precision @ Top 5%, Average Precision (AP) of 0.8505, ROC-AUC of 0.8458, rejected 1,275 rule-based false positives, detected 536 novel anomalies missed by rules, and achieved a batch processing speed of 1,000 transactions per second (TPS) on standard hardware.",
+  "error_information": "Isolation Forest achieved only 83.99% Precision @ Top 5%. Local Outlier Factor achieved 89.76% Precision @ Top 5%. Training VAE/GNN MSE loss dropped from 1.49 to 0.17.",
+  "limitation": "Lacks confirmed Suspicious Activity Reports (SARs) due to confidentiality, requiring heuristic rule flags as a testing ground-truth proxy. Evaluated on single-bank cross-border data.",
+  "relevance_to_case": "Explainability methods used: SHAP (Shapley Additive exPlanations) KernelExplainer for global and local feature contribution analysis, alongside mapping of VAE/GNN latent embeddings to specific FATF money laundering typologies. What investigators need: High-priority alert triage (Precision @ Top 5%) to reduce false positive alert noise, transparent feature importance (e.g., log transaction amount, customer average, network count/variability) for regulatory compliance, and a web dashboard displaying audit trails and alert overviews.",
+  "evidence_quality": "medium: real single-bank data, rule flags as proxy labels",
+  "source_location": "Abstract, Section 1, Section 2.1, 2.2, 2.3, 2.4, 2.7.1, Section 3.2, 3.6, 3.8, 3.9, 3.10, Section 4.1, 4.3, Tables 5, 6, Figures 3, 6, 7",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 54,258 real records, 1,275 rejected rule flags, 536 novel anomalies and 1000 transactions/second match the PDF.",
+  "year": "2026",
+  "data_type": "Real bank data",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)"
+  ],
+  "journal_ref": "PJ-005 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on a single East African bank's SWIFT dataset using semi-supervised novelty detection trained exclusively on non-flagged data with heuristic rule flags as a ground-truth proxy."
+ },
+ {
+  "paper_id": "P060",
+  "citation": "Mapaila, T. F., & Senekane, M. (2026). Integrating Model Explainability and Uncertainty Quantification for Trustworthy Fraud Detection. Technologies, 14(4), 1–21.",
+  "doi": "10.3390/technologies14040212",
+  "aim": "To propose the Integrated Transparency and Confidence Framework (ITCF) combining Random Forest / XGBoost classifiers, Local Interpretable Model-Agnostic Explanations (LIME), and split conformal prediction for uncertainty-driven triage and selective explainability in fraud detection.",
+  "data_context": "PaySim synthetic mobile-money transaction dataset containing 6,362,620 records (1,643 fraud cases vs 1,270,881 non-fraud in test set; 773.7:1 imbalance) divided into 60% train, 20% calibration, 20% test.",
+  "method": "ITCF pipeline combining Random Forest and XGBoost base classifiers, split conformal prediction for set-valued uncertainty quantification (marginal coverage guarantee at 1−α = 0.90), predictive entropy for secondary triage, selective LIME local feature attribution on abstained/uncertain cases, and human-in-the-loop routing.",
+  "key_finding": "Both models achieved near-target empirical coverage (~90.08% for XGBoost, ~90.06% for RF at α = 0.10). XGBoost achieved superior performance (MCC 0.8791, F1 0.8758, AUC-ROC 0.9985, MCE 0.1978) and lower latency compared to Random Forest (MCC 0.8688, F1 0.8626, AUC-ROC 0.9992, MCE 0.3215). Approximately 9.9% of transactions resulted in abstention.",
+  "error_information": "Maximum Calibration Error (MCE) was 0.1978 for XGBoost and 0.3215 for Random Forest. Expected Calibration Error (ECE) was 0.0001 for XGBoost and 0.0002 for Random Forest. Abstention rate was approximately 9.9%.",
+  "limitation": "Evaluated on synthetic PaySim data. Marginal conformal coverage guarantees rather than class-conditional guarantees. LIME exhibits stochastic perturbation variability. Offline static evaluation without concept drift.",
+  "relevance_to_case": "Explainability methods used: Selective Local Interpretable Model-Agnostic Explanations (LIME) applied conditionally only to abstained/uncertain transactions. What investigators need: Integrated risk reports combining predicted score, uncertainty/entropy signals, prediction sets, and LIME feature attribution (top features: amount, oldbalanceOrg, type) to guide analyst judgement, prevent overconfidence in borderline alerts, and provide auditable documentation for compliance reviews.",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Section 1.4, Section 2.1, 2.2, 2.3, 2.4, 2.7, Section 3.1, 3.4, 3.5, 3.7, Section 4.1, 4.3, Tables 2, 7, 8, 9",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: coverage 90.08% (XGBoost) / 90.06% (RF) and about 9.9% abstention match the PDF tables.",
+  "year": "2026",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)"
+  ],
+  "journal_ref": "PJ-005 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on PaySim synthetic dataset using split conformal prediction (set-valued outputs) and selective LIME generation for abstained cases; set coverage and set size metrics are specific to conformal prediction frameworks."
+ },
+ {
+  "paper_id": "P062",
+  "citation": "Turksen, U., Benson, V., & Adamyk, B. (2024). Legal implications of automated suspicious transaction monitoring: enhancing integrity of AI. Journal of Banking Regulation, 25(4), 359–377.",
+  "doi": "10.1057/s41261-024-00233-2",
+  "aim": "To investigate the legal, regulatory, and technical barriers to trust, transparency, and explainability in automated AI/ML suspicious transaction monitoring across European banking sectors.",
+  "data_context": "Qualitative empirical study based on 12 semi-structured interviews (1–1.5 h each) conducted in Sept–Oct 2022 with senior managers from central and commercial banks and AI/ML IT developers in Ukraine, Estonia, and Poland, alongside legal analysis of 4 major bank AML non-compliance cases (NatWest, Danske Bank, HSBC, Standard Chartered).",
+  "method": "Qualitative human-centered and ethics-by-design research methodology comprising semi-structured expert interviews, thematic qualitative analysis, and legal case analysis of banking compliance failures.",
+  "key_finding": "Identified a strong willingness to adopt AI/ML alongside major barriers including high costs, lack of explainability, regulatory uncertainty, vendor opacity, and high false-positive rates. Demonstrated that explainable AI is vital for establishing regulatory trust, auditability, and legal defensibility under the EU AI Act.",
+  "error_information": "Over 90% of European banks have been fined for AML offences in the past decade. Case study fines analyzed include NatWest (£264.8m), Danske Bank (\\$2bn), HSBC (\\$1.9bn), and Standard Chartered (£102.2m).",
+  "limitation": "Qualitative research focused primarily on Eastern European jurisdictions (Ukraine, Estonia, Poland). Lacks primary quantitative benchmarking of specific ML algorithms.",
+  "relevance_to_case": "Explainability methods used: Explainable AI (XAI) algorithms featuring risk-reasoning translation mechanisms, allowing analysts to directly see the specific criteria/reasons why a model assigned an operation to a risk category. What investigators need: Maximum explainability and transparent criteria showing specific risk drivers so human investigators can make correct final decisions, satisfy prudential banking supervisors, fulfill EU AI Act requirements, and maintain an auditable defense during legal/regulatory scrutiny.",
+  "evidence_quality": "medium: 12 interviews, 3 countries",
+  "source_location": "Abstract, Introduction, Background (The increasing role of AI in banking and finance), Data collection, Findings (The role of transparency and explainability of AI/ML models), Case studies, References",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 12 interviews, NatWest fine of 264.8m GBP and 'over 90% of European banks fined' match the PDF.",
+  "year": "2024",
+  "data_type": "Qualitative (interviews, case study)",
+  "xai_groups": [
+   "Stakeholder or requirements study"
+  ],
+  "journal_ref": "PJ-005 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Qualitative legal and regulatory analysis focusing on Eastern European banking sectors; contains no empirical quantitative benchmarking experiments."
+ },
+ {
+  "paper_id": "P063",
+  "citation": "Gerlings, J., & Constantiou, I. (2023). Machine Learning in Transaction Monitoring: The Prospect of xAI. In Proceedings of the 56th Hawaii International Conference on System Sciences (HICSS) (pp. 3474–3483).",
+  "doi": "",
+  "aim": "To explore how ML-supported automation and augmentation affect transaction monitoring (TM) workflows and examine stakeholders' information needs for building explainable AI (xAI).",
+  "data_context": "Two-year action research collaboration with a European commercial bank evaluating a Random Forest Transaction Monitoring Model (TMM) operating on 70–100 scenario-based rules where standard rule engines yield 95–98% false positives.",
+  "method": "Action research design utilizing qualitative semi-structured interviews and open/axial coding (Gioia methodology) comparing two TMM deployment set-ups: TMM (A) for automated alert closure (~20% volume reduction) and TMM (B) for alert prioritization/augmentation.",
+  "key_finding": "Stakeholder xAI requirements depend heavily on the liable party: under automation (TMM A), developers/data scientists need technical performance/validation metrics and auditors/coordinators need context-relatable closing rationales; under augmentation (TMM B), investigators need feature importance/explanations to prevent score bias and guide alert triage.",
+  "error_information": "Traditional rule engines produce 95–98% false positives. TMM auto-closing (A) achieved a ~20% reduction in alert volume.",
+  "limitation": "Single case study within one European financial institution. Qualitative focus without disclosing proprietary algorithmic code or exact quantitative error distributions.",
+  "relevance_to_case": "Explainability methods used: SHAP (SHapley Additive exPlanations), Partial Dependency Plots (PDP), local instance-based feature importance, model risk scores (1–100), and developer monitoring frameworks. What investigators need: Context-relatable, human-understandable explanations that highlight specific risk drivers (to avoid score-induced bias and unproductive time spent guessing why a score was assigned), lower time-to-SAR, diminished investigator judgement bias, and auditable, natural-language closing rationales for regulators.",
+  "evidence_quality": "medium: action research in one bank",
+  "source_location": "Abstract, Section 1, Section 2.1, 2.2, 2.3, Section 3.2, Section 4, 4.2, Section 5, 5.1, 5.2, Section 6, Section 7",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 95-98% false positives and ~20% workload reduction for alert closing match the PDF.",
+  "year": "2023",
+  "data_type": "Qualitative (interviews, case study)",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)",
+   "Stakeholder or requirements study"
+  ],
+  "journal_ref": "PJ-005 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Single qualitative action-research case study within a European bank; does not disclose quantitative benchmark classification distributions."
+ },
+ {
+  "paper_id": "P065",
+  "citation": "Xiao, X., Zhang, Q., & Wang, Z. (2025). Meta-Learning Enhanced Explainability of Large Language Models for Low-Sample Transaction Monitoring in AML Compliance. In 2025 International Conference on Artificial Intelligence and Digital Finance (AIDF 2025), June 27–29, 2025, Chengdu, China. ACM, 1–6.",
+  "doi": "10.1145/3764727.3764744",
+  "aim": "To introduce Meta-XAML, a meta-learning-enhanced, interpretable Large Language Model framework for low-shot AML transaction monitoring and legally traceable explainability.",
+  "data_context": "Synthetic Anti-Money Laundering Dataset (SAML-D) containing over 1 million bank transactions with a 1.5% low positive (laundering) rate, evaluated under low-sample support sets (5 to 30 shots) and data ratios (10% to 90%).",
+  "method": "Meta-XAML framework incorporating a task-adaptive meta-learner (TAML using T5/FLAN-T5 encoder), an Attribution-Guided Explanation Module (AGEM) pairing Shapley-value attention attribution with causal masking, and prototype constraint contrastive learning.",
+  "key_finding": "Meta-XAML achieves an 8.6% F1-score gain over state-of-the-art baselines (XGBoost, TabNet, ProtoNet, AML-BERT), maintaining superior accuracy (0.70 to 0.83 across 5–30 shots) and explanation faithfulness under input perturbation.",
+  "error_information": "Accuracy ranges from 0.70 to 0.83; F1-score increases from 0.68 (10% data) to 0.85 (90% data); baseline F1-scores range from 0.58 to 0.72. Explanation faithfulness drops slightly from ~0.20 to ~0.16 under 10%–50% perturbation.",
+  "limitation": "Evaluated on synthetic data (SAML-D); requires future validation on real-world cross-border financial datasets; needs further fine-grained causal reasoning and visual display techniques for legal illustration.",
+  "relevance_to_case": "Explainability methods used: Attribution-Guided Explanation Module (AGEM) combining Shapley-like value attention attributions, causal masking verification (CausalEffect = y_full - y_masked), and structured natural language explanations. What investigators need: Legally traceable, causal, and auditable explanations for high-risk transactions suitable for compliance reporting, internal audit verification, and court statements.",
+  "evidence_quality": "low: synthetic or benchmark data only",
+  "source_location": "Abstract, Sections 1, 3, 3.1, 3.2, 4.1, 4.2, 5, Table 1, Figures 1–3",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 8.6% F1 gain and SAML-D (over 1 million transactions) match the PDF. AUDIT error_information: accurate.",
+  "year": "2025",
+  "data_type": "Synthetic or public benchmark",
+  "xai_groups": [
+   "Counterfactual or causal",
+   "LLM or narrative explanations"
+  ],
+  "journal_ref": "PJ-006 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on synthetic SAML-D under low-shot N-shot support set protocols (5–30 shots); metrics reflect few-shot meta-learning performance rather than standard full-dataset supervised splits."
+ },
+ {
+  "paper_id": "P068",
+  "citation": "Gu, X., Yang, J., & Liu, M. (2025). Optimization of Anti-Money Laundering Detection Models Based on Causal Reasoning and Interpretable Artificial Intelligence and Its Empirical Study on Financial System Stability. In 2025 2nd International Conference on Digital Economy and Computer Science (DECS 2025), October 17–19, 2025, Wuhan, China. ACM, 1–5.",
+  "doi": "10.1145/3785706.3785754",
+  "aim": "To propose an AML detection calibration framework combining a Structural Causal Model (SCM) with counterfactual explanations to jointly optimize thresholds, rule sets, risk scores, capacity, SLAs, and subgroup fairness.",
+  "data_context": "Historical transaction data from two large commercial banks comprising 120 million records over 16 consecutive months, containing ~8,000 confirmed suspicious money laundering cases (1:12,000 extreme class imbalance).",
+  "method": "Structural Causal Model (SCM) integrated with an abduction-action-prediction counterfactual explanation module (min |δ| s.t. s(x ⊕ δ) ≥ τ), detector f_θ(x), policy calibration under operational/SLA/fairness constraints (|ΔTPR| ≤ 3%, |ΔFPR| ≤ 2%), and chronological rolling-window splits.",
+  "key_finding": "Precision improved by 3.8–6.2 percentage points (reaching 15.9% average precision vs. \u003c10% baselines), unnecessary alerts decreased by 25–33%, major suspicious chain detection was advanced by 2.0–2.7 days (2.4 days average), review pass rate rose by 11–14%, and rework rate dropped by 19%.",
+  "error_information": "Baseline production engines yielded precision between 8.5% and 9.6%; XGBoost yielded 11.2%–13.8%; proposed joint calibration achieved 15.9% average precision while holding True Positive Rate (TPR) constant at 0.75 ± 0.01. Subgroup fairness held within |ΔTPR| ≤ 3pp and |ΔFPR| ≤ 2pp.",
+  "limitation": "Scope for improving cross-domain generalization of abnormal trading patterns and stability of human readability of counterfactual paths; requires future focus on cross-institutional causal structure migration and federated training.",
+  "relevance_to_case": "Explainability methods used: Structural Causal Model (SCM) with counterfactual explanations generating minimum action vectors (\\delta) and causal evidence paths. What investigators need: Actionable, review-oriented causal evidence, operational transparency, auditable decision justifications, and reliable explanation paths that increase frontline review pass rates and reduce rework.",
+  "evidence_quality": "medium: real data from 2 banks, but short paper with thin method detail",
+  "source_location": "Abstract, Sections 1, 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 3.4, 4, Figures 1, 3, 4",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 120 million records, about 8,000 suspicious cases and 1:12,000 imbalance match the PDF. Year: conference 2025, indexed as 2026. AUDIT error_information: accurate.",
+  "year": "2026",
+  "data_type": "Real bank data",
+  "xai_groups": [
+   "Counterfactual or causal"
+  ],
+  "journal_ref": "PJ-006 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on a 16-month chronological split (10m train / 3m val / 3m test) across 120M real bank records under a fixed-TPR constraint (0.75); precision metrics are directly tied to fixed TPR operational policy controls. [Check: Spot-checked: 10/3/3-month chronological split matches the PDF.]"
+ },
+ {
+  "paper_id": "P073",
+  "citation": "Gu, X., Yang, J., Tian, X., & Liu, M. (2025). Research on the Construction of a Human-Machine Collaborative Anti-Money Laundering System and Its Efficiency and Accuracy Enhancement in Suspicious Transaction Identification. In 2025 5th International Conference on Big Data, Artificial Intelligence and Risk Management (ICBAR 2025), December 12–14, 2025, Dongguan, China. ACM, 1–5.",
+  "doi": "10.1145/3800227.3800306",
+  "aim": "To build a human–machine collaborative AML framework integrating scenario-based multi-armed bandit alert triage, active learning sample selection, and narrative-level explainability for auditable investigation skeletons.",
+  "data_context": "Production financial transaction stream of 53 million daily transactions, incorporating cross-system transactions, KYC data, behavioral patterns, and external sanctions lists.",
+  "method": "Scenario-based Multi-Armed Bandit (MAB) alert routing (\"auto-closure / manual-review / expert-escalation\"), Active Learning sample selection based on prediction entropy and Expected Gradient Length (EGL), and narrative-level Explainable AI (XAI) generating structured investigation graphs.",
+  "key_finding": "Early detection increased by 29–36%, queue backlog reduced by 33%, per-capita productivity rose by 17%, first response time for major cases decreased by 41%, and audit consistency score improved by +0.8/5 while maintaining ROC-AUC ≥ 0.97 under a 20% budget/resource reduction.",
+  "error_information": "Maintained ROC-AUC ≥ 0.97 and PR-AUC stability (variation ≤ ±0.01) even under a 20% reduction in computing power and budget; traditional rule systems generate false positive rates exceeding 95%.",
+  "limitation": "Requires further research into cross-market data migration, dynamic risk scenario adaptation, and regulatory coordination mechanisms across institutions.",
+  "relevance_to_case": "Explainability methods used: Narrative-level Explainable AI (XAI) constructing structured investigation skeletons and audit graphs (\"assertion-evidence-argument\" structure with evidence IDs, timestamps, and typology tags). What investigators need: Auditable investigation frameworks, transparent decision chains, structured evidence linking suspicious paths/counterparties, and readable narratives to reduce queue backlogs and satisfy compliance audit standards.",
+  "evidence_quality": "medium: production data, but short paper with thin method detail",
+  "source_location": "Abstract, Sections 1, 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 5, Figures 1–6, Table 1",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: 53 million daily transactions, 29-36% earlier detection, 41% faster first response and +0.8/5 audit consistency match the abstract.",
+  "year": "2026",
+  "data_type": "Real bank data",
+  "xai_groups": [
+   "LLM or narrative explanations"
+  ],
+  "journal_ref": "PJ-006 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Evaluated on a high-throughput daily 53M transaction production stream under active learning and MAB queue routing under simulated resource cuts (-20% compute/budget)."
+ },
+ {
+  "paper_id": "P078",
+  "citation": "Tertychnyi, P., Godgildieva, M., Dumas, M., & Ollikainen, M. (2022). Time-aware and interpretable predictive monitoring system for Anti-Money Laundering. Machine Learning with Applications, 8, 100306.",
+  "doi": "10.1016/j.mlwa.2022.100306",
+  "aim": "To develop a time-aware, interpretable predictive monitoring system for AML that generates accurate, non-redundant, timely alerts accompanied by risk estimates and explanations.",
+  "data_context": "Anonymized transaction history dataset from a multinational financial institution covering ~330,000 customers across 3 countries over 81 weeks (>240M transactions; 0.4% reported illicit customers, 99.6% non-reported).",
+  "method": "ML classification model trained on 6-month weekly rolling customer snapshots, custom time-aware utility-weighted recall/precision metrics, probability calibration (Platt scaling / Beta calibration), custom alerting policy (base threshold = 0.5, jump threshold = 0.2), and Shapley value-based feature group interpretations.",
+  "key_finding": "Custom alerting policy significantly eliminated redundant weekly reoccurring alerts per customer compared to default thresholding; custom time-aware metrics properly evaluated system performance; domain experts confirmed high perceived usefulness of explanations across 3 testing rounds (24 alerts each).",
+  "error_information": "Custom precision ranged from 0.20 to 0.45 and custom recall from 0.15 to 0.78 depending on base/jump thresholds; default metrics substantially overestimate actual operational performance by ignoring reoccurring alerts and timeliness.",
+  "limitation": "Relies on \"reported\" vs \"not reported\" proxy labels rather than absolute ground truth; initial feature group representations required iterative refinement based on expert feedback to make counterparty connections actionable; restricted to a 6-month snapshot window setup.",
+  "relevance_to_case": "Explainability methods used: Shapley values (SHAP) aggregated into human-readable feature groups (FGs), highlighting the top 5 most contributive features and top 5 most changing features (SHAP deltas between current time and local minimum score). What investigators need: Non-redundant alerts, calibrated probability risk estimates, and feature-group explanations highlighting specific changes in behavior (e.g., transaction amount patterns, cash patterns, specific counterparty connections) to serve as a practical starting point for manual case investigation.",
+  "evidence_quality": "high: real bank data (240M transactions) plus expert evaluation of explanations",
+  "source_location": "Abstract, Sections 1, 2, 3.1, 3.2, 3.3, 3.4, 4.1, 4.2, 4.3, 4.4, 4.5, 5, Figures 1, 6, 7, 9, 10, Tables 2, 3",
+  "verified": "FALSE",
+  "verification_note": "Spot-checked: about 330,000 customers, 3 countries, 81 weeks, more than 240 million transactions and 24 alerts per testing round match the PDF.",
+  "year": "2022",
+  "data_type": "Real bank data",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)"
+  ],
+  "journal_ref": "PJ-006 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Uses custom temporal metrics (trapezoidal utility window around report dates, entity-level recall vs. alert-level precision) designed specifically to penalize reoccurring redundant alerts; metrics are not directly comparable to standard snapshot confusion matrices. [Check: EDITED: paper uses CatBoost, not XGBoost (XGBoost only appears in related work).]"
+ },
+ {
+  "paper_id": "P080",
+  "citation": "Oztas, B., Cetinkaya, D., Adedoyin, F., Budka, M., Aksu, G., & Dogan, H. (2024). Transaction monitoring in anti-money laundering: A qualitative analysis and points of view from industry. Future Generation Computer Systems, 159, 161–171.",
+  "doi": "10.1016/j.future.2024.05.027",
+  "aim": "To identify problems, operational challenges, adoptability requirements, and future prospects of transaction monitoring in AML from the qualitative perspective of industry experts.",
+  "data_context": "Qualitative empirical study based on 480 minutes of semi-structured interviews with 8 AML specialists across banking (50%), consulting (19%), compliance (13%), crypto assets (12%), and tech vendors (6%).",
+  "method": "Qualitative inductive thematic analysis of semi-structured expert interviews exploring current rule-based systems, challenges, requirements, AI/ML adoption, and potential future approaches (alert prioritization, hibernation, graph analytics, scorecards).",
+  "key_finding": "Legacy rule-based systems suffer from 90–95% false positive rates; experts ranked explainability as the single most critical requirement for new AML monitoring methods (importance score 9.1/10); machine learning (graph ML, alert prioritization, hibernation, anomaly detection) is seen as the primary path forward.",
+  "error_information": "Traditional rule-based systems yield false positive rates of 90–95%; quantitative predictive error metrics are not reported as this is a qualitative interview study.",
+  "limitation": "Qualitative study with a small sample size (8 AML specialists), which may limit broad generalization; relies on subjective expert opinions rather than primary empirical benchmarking on transaction datasets.",
+  "relevance_to_case": "Explainability methods used: Post-hoc explainable AI tools (SHAP, LIME), transparent model logic, scorecard risk explanations, and audit-ready decision trails. What investigators need: High explainability (rated 9.1/10) to satisfy supervisory and audit requirements, clear reasons for alerts, contextual clarity on customer behavior over time, and feedback loop integration to continuously improve detection precision.",
+  "evidence_quality": "medium: 8 expert interviews",
+  "source_location": "Abstract, Sections 1, 2, 3.1, 3.2, 3.3, 4, 4.1, 4.2, 4.3, 4.3.1, 4.3.6, 4.4, 4.6, 5, Figures 1–3, Tables 1, 3, 5, 6, 7, 9",
+  "verified": "FALSE",
+  "verification_note": "EDITED: the quote 'scratching heads' is not in the paper (the only match is a reference title, 'scratching the surface'); removed. CHECK: the sector breakdown (banking 50%, consulting 19%, compliance 13%, crypto 12%, vendors 6%) could not be found in the PDF text and does not fit 8 people (each person = 12.5%); treat as unverified. Explainability score 9.1 confirmed.",
+  "year": "2024",
+  "data_type": "Qualitative (interviews, case study)",
+  "xai_groups": [
+   "Feature attribution (SHAP/LIME)",
+   "Stakeholder or requirements study"
+  ],
+  "journal_ref": "PJ-006 (N1 extraction); PJ-007 (N2 comparability)",
+  "comparability_warning": "Qualitative industry-expert interview study; does not report quantitative predictive experiments or model evaluation metrics. [Check: EDITED: Table 6 has no \"Higher Accuracy\" row and Scalability is 8.2, not 8.4; corrected from Table 6. Note: the paper's own averages do not all match the individual scores (e.g. Customer experience scores sum to 30/8 = 3.75, not 2.6).]"
+ }
+]</script>
+<script type="application/json" id="audit">[
+ {
+  "paper_id": "P002",
+  "matrix_column": "method",
+  "ai_claim": "XGBoost classifier integrated with Bayesian Optimization using Tree-structured Parzen Estimator (TPE), evaluated via ROC-AUC, PR-AUC, Precision@1%, and Brier Score, alongside local and global SHAP (SHapley Additive exPlanations) analyses.",
+  "source_location": "Abstract, Sections 1, 3.1, 3.4, 4.2, 5, 6, Figures 6 & 7",
+  "result": "accurate",
+  "note": "All parts found: TPE (Abstract, Section 3), ROC-AUC, PR-AUC, Precision@K incl. 1%, Brier score (Section 4), SHAP (Abstract, Section 5)."
+ },
+ {
+  "paper_id": "P020",
+  "matrix_column": "data_context",
+  "ai_claim": "Elliptic Bitcoin transaction dataset comprising 203,769 transaction nodes and 234,355 directed edges across 49 time steps (2.23% illicit, 20.62% licit, 77.15% unlabeled).",
+  "source_location": "Abstract, Sections I, III.1, III.2, III.C, III.E, IV.A, IV.B, IV.C, IV.D, V, Table I",
+  "result": "partly accurate",
+  "note": "203,769 nodes, 234,355 edges and 2.23/20.62/77.15% split match (Section III.A). \"49 time steps\" is not stated in this paper (true for Elliptic in general, but added from outside the source)."
+ },
+ {
+  "paper_id": "P020",
+  "matrix_column": "key_finding",
+  "ai_claim": "GATv2Conv achieved superior classification performance: Accuracy 0.9711, Precision 0.9586, Recall 0.9620, Silhouette score −0.1177, and Davies–Bouldin index 1.1320; successfully mapped recurring structural motifs.",
+  "source_location": "Abstract, Sections I, III.1, III.2, III.C, III.E, IV.A, IV.B, IV.C, IV.D, V, Table I",
+  "result": "partly accurate",
+  "note": "Accuracy 0.9711, precision 0.9586, recall 0.9620, Silhouette -0.1177, Davies-Bouldin 1.1320 all match (Abstract, Section IV, Table I). But Silhouette and Davies-Bouldin are embedding/clustering measures, not \"classification performance\" as the claim frames them."
+ },
+ {
+  "paper_id": "P032",
+  "matrix_column": "key_finding",
+  "ai_claim": "High false-positive rates (>90–95%) cause decision fatigue and trust depletion; trust can be restored through XAI tools (SHAP, LIME, visual dashboards) and feedback-driven model updates; IDB Bank achieved a 60% manual review workload reduction.",
+  "source_location": "Abstract, Sections I, II.3, III, IV.1, VI.E, VI.F, VII, XII, XII.A, Tables I, IV, VI, VII, VIII, IX, XIII, XIV, XVIII",
+  "result": "accurate",
+  "note": "False positives 90-95% (Section II), XAI and feedback loops for trust (framework sections), IDB Bank 60% lower manual review workload (Section VI.F case study, cited from source [12])."
+ },
+ {
+  "paper_id": "P033",
+  "matrix_column": "method",
+  "ai_claim": "Minimal fuzzy rule design framework incorporating flexible membership functions, semantic variable transformations, and metric-based fuzzy equivalence relations, evaluated via a 4-day sliding window (cutoff 0.8) against a Boolean rule baseline.",
+  "source_location": "Abstract, Sections 1, 2, 3, 5.3, 6.1, 6.2, 7.1, 9, 10, Table 1",
+  "result": "accurate",
+  "note": "Flexible membership functions, semantic variable transformation (Abstract), fuzzy equivalence relations (Section 2), four-day sliding window and 0.8 cut-off (Section 6) all match."
+ },
+ {
+  "paper_id": "P042",
+  "matrix_column": "data_context",
+  "ai_claim": "PaySim synthetic mobile money dataset containing 6,362,620 transactions over 744 hourly steps (0.13% fraud rate / 8,213 fraud cases), with engineered behavioral features (amount-to-balance ratio, balance delta, peer amount ratio, 24h velocity); evaluated on a 70/30 chronological time-split (1,908,786 test transactions).",
+  "source_location": "Abstract, Sections I, II.1–II.6, III.1–III.5, IV.A–IV.C, V, VI, Figure 1",
+  "result": "partly accurate",
+  "note": "6,362,620 transactions, 744 hourly steps, 0.13% fraud, engineered features (tx_24, peer_amount_ratio, amount_balance_ratio, balance_delta) and 70/30 time split match (Section III). \"8,213 fraud cases\" is not stated in the paper."
+ },
+ {
+  "paper_id": "P052",
+  "matrix_column": "key_finding",
+  "ai_claim": "Successfully identified anomalous transaction flows and potential sanctions evasion corridors (e.g., involving Russia and intermediate jurisdictions) across millions of cross-border transactions while providing transparent, interpretable path visualizations for Anti-Financial Crime (AFC) investigators.",
+  "source_location": "Abstract, Introduction, Section 2 (Network analysis for AFC and AML), Section 4 (Data), Section 5 (Results), Section 6 (Conclusions and future work), Appendix A",
+  "result": "partly accurate",
+  "note": "Russia sanctions context and intermediary countries match (Abstract, Introduction, Section 2), and the paper says it gives \"interpretable insights\" for AFC analysts. \"Path visualizations\" is not how the paper describes its output; overstated wording."
+ },
+ {
+  "paper_id": "P056",
+  "matrix_column": "key_finding",
+  "ai_claim": "Achieved up to 99% precision (0.9752 precision, 0.9978 recall, 0.9864 F-score) in binary classification and up to 95% precision/accuracy (MCC 0.9447) in multi-class classification across 5 laundering patterns, outperforming LSTM, Autoencoder, Random Forest, Isolation Forest, and Extended Isolation Forest.",
+  "source_location": "Abstract, Section 1, Section 3, Section 4.1, Section 4.3, Section 4.4, Section 4.5, Section 5, Tables 2, 3, 5, 6",
+  "result": "accurate",
+  "note": "0.9752 / 0.9978 / 0.9864 (Table 2, Transformer), MCC 0.9447 (multi-class table), \"99% precision binary, up to 95% multi-class\" (Abstract), and listed baselines (Section 4) match. Note: the paper itself rounds 0.9752 up to \"99%\"."
+ },
+ {
+  "paper_id": "P065",
+  "matrix_column": "error_information",
+  "ai_claim": "Accuracy ranges from 0.70 to 0.83; F1-score increases from 0.68 (10% data) to 0.85 (90% data); baseline F1-scores range from 0.58 to 0.72. Explanation faithfulness drops slightly from ~0.20 to ~0.16 under 10%–50% perturbation.",
+  "source_location": "Abstract, Sections 1, 3, 3.1, 3.2, 4.1, 4.2, 5, Table 1, Figures 1–3",
+  "result": "accurate",
+  "note": "Accuracy 0.70 to 0.83 (Section 4.2), F1 0.68 to 0.85 (Section 4.2), baseline F1 0.58 to 0.72 (Figure 2/3 values), faithfulness about 0.20 to 0.16 under 10-50% perturbation (Section 4.2, Figure 3) match."
+ },
+ {
+  "paper_id": "P068",
+  "matrix_column": "error_information",
+  "ai_claim": "Baseline production engines yielded precision between 8.5% and 9.6%; XGBoost yielded 11.2%–13.8%; proposed joint calibration achieved 15.9% average precision while holding True Positive Rate (TPR) constant at 0.75 ± 0.01. Subgroup fairness held within |ΔTPR| ≤ 3pp and |ΔFPR| ≤ 2pp.",
+  "source_location": "Abstract, Sections 1, 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 3.4, 4, Figures 1, 3, 4",
+  "result": "accurate",
+  "note": "Production engines 8.5-9.6%, XGBoost 11.2-13.8%, joint calibration 15.9%, TPR 0.75 +/- 0.01, |dTPR| \u003c= 3 pp and |dFPR| \u003c= 2 pp all match (Abstract, Section 3)."
+ }
+]</script>
+<script type="application/json" id="chains">[
+ {
+  "chain_id": "C1",
+  "source_finding": "Attention weights in a temporal graph model correlated only weakly with GNNExplainer edge importance (Spearman rho about 0.31); the authors conclude attention should not be used as a standalone explanation.",
+  "paper_ids": "P031; P003; P020",
+  "interpretation": "What a model looks at internally is not the same as why it flagged a case. Two papers (P003, P020) still present attention as an explanation.",
+  "design_decision": "Investigator graph views should show post-hoc explanation subgraphs or evidence paths, and label raw attention as a diagnostic, not as the reason for an alert.",
+  "limitation": "Single crypto benchmark (Elliptic); graph results in P031 are partly projected, not measured.",
+  "verification_status": "checked: P031 rho 0.31 and the \"not a standalone explanation\" conclusion found in the PDF (Sec. V.3)"
+ },
+ {
+  "chain_id": "C2",
+  "source_finding": "In one European bank, investigators used local SHAP/LIME output to triage alerts, while risk and compliance officers used XAI output for documenting and auditing; banks see XAI as local alert reasons while supervisors want the whole process documented.",
+  "paper_ids": "P039; P063; P046",
+  "interpretation": "Different roles need different explanations: an investigator needs reasons for one alert, an auditor or supervisor needs model and process evidence.",
+  "design_decision": "Build role-based explanation views: a short plain-language reason list per alert for investigators, and a separate governance view (data, validation, thresholds) for compliance and supervisors.",
+  "limitation": "Qualitative studies; P039/P063 are the same bank, P046 only Dutch institutions.",
+  "verification_status": "checked: P039 Sec. 5.5 \"Use Case 4: Documenting and Auditing\"; P046 SHAP output to investigators (Sec. 4); P063 triage use (Sec. 5)"
+ },
+ {
+  "chain_id": "C3",
+  "source_finding": "A conformal-prediction pipeline set aside about 9.9% of transactions as uncertain and generated LIME explanations only for those cases, to reduce explanation overhead and analyst cognitive load.",
+  "paper_ids": "P060; P078",
+  "interpretation": "Explaining every alert may add noise; uncertainty can decide when a human needs an explanation. P078 similarly cuts repeated alerts and pairs each remaining alert with calibrated risk and explanation.",
+  "design_decision": "Use an uncertainty or calibration signal to decide which alerts get a detailed explanation and human review, and show the uncertainty next to the explanation.",
+  "limitation": "P060 uses synthetic PaySim data; effect on real investigators was not measured.",
+  "verification_status": "checked: P060 selective explanations for abstained cases (~9.9%); P078 non-redundant alerts with explanations (Sec. 1, 3)"
+ },
+ {
+  "chain_id": "C4",
+  "source_finding": "Counterfactual explanations on real data from two banks were reported to raise the frontline review pass rate by 11-14% and cut rework by 19%; most other papers never measure the effect of explanations on reviewers.",
+  "paper_ids": "P068; P032; P040",
+  "interpretation": "This is the only paper in the set that measures how an explanation affects reviewer outcomes. It does not compare counterfactuals with SHAP, so it shows a measurable effect, not that one method is better.",
+  "design_decision": "Pilot counterfactual or evidence-path explanations with investigators and measure review time and rework before rolling out, instead of assuming SHAP plots help.",
+  "limitation": "Short 5-page conference paper; method details and evaluation design are thin; not independently replicated.",
+  "verification_status": "checked: P068 review pass rate +11-14% and rework -19% found in the PDF (Abstract, Sec. 3)"
+ }
+]</script>
+<script type="application/json" id="promptJournal">[
+ {
+  "entry_id": "PJ-001",
+  "datetime": "2026-12-04",
+  "stage": "1 Queries",
+  "tool": "Claude Code",
+  "model_version": "Opus 5.5",
+  "purpose": "Adapt case 02 starter queries",
+  "prompt_full": "Adapt the case 02 starter queries: extend the explainability and outcome blocks, remove the duplicate term in Q3, fix noise.",
+  "input_sources": "Case 02 concept table and starter queries from the task page",
+  "output_summary": "Added SHAP, LIME, counterfactual* to B1; analyst*, human-in-the-loop, usab* to C; removed duplicate explainab* from L; added NOT leukemia/leukaemia/myeloid because AML also means acute myeloid leukemia.",
+  "verification_method": "Other source: queries run in Scopus and Web of Science (valid syntax, hits recorded in search log)",
+  "verification_result": "accurate",
+  "decision": "edited",
+  "changes_made": "Adapted queries used as written; Q1 returned 80 (Scopus) and 40 (WoS) records, all with abstracts, no medical (leukemia) records",
+  "issue_flags": "",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-002",
+  "datetime": "2026-12-04",
+  "stage": "3 Screening",
+  "tool": "Claude Code",
+  "model_version": "Opus 5.5",
+  "purpose": "Suggest include/exclude for 85 unique records",
+  "prompt_full": "Screen the 85 unique records (title + abstract) against the case 02 question and the page criteria; suggest include/maybe/exclude with a reason.",
+  "input_sources": "G##_Scopus_Q1.ris, G##_WoS_Q1.ris (titles and abstracts)",
+  "output_summary": "Suggested 25 include, 9 maybe, 51 exclude. 9 excludes are off-topic because AML also means other things (adversarial ML, acid mine land, medical). Includes split into user-need studies (interviews, field studies) and XAI method papers.",
+  "verification_method": "Own review of titles, abstracts and reasons in G##_screening.csv",
+  "verification_result": "accurate",
+  "decision": "accepted",
+  "changes_made": "9 maybe items resolved to exclude (2 are conference versions of included journal papers)",
+  "issue_flags": "AI screening on abstracts only",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-003",
+  "datetime": "2026-12-04",
+  "stage": "5 Matrix",
+  "tool": "NotebookLM",
+  "model_version": "not shown",
+  "purpose": "N1 matrix rows, batch A (P002, P003, P020, P031, P032, P033)",
+  "prompt_full": "Only process these sources: P002, P003, P020, P031, P032, P033 (paper_id = the P-number at the start of each file name).\nUse only the uploaded sources. For each source return one row with columns: paper_id, citation, aim, data_context, method, key_finding, error_information, limitation, relevance_to_case, source_location. Judge relevance_to_case against my question: Which explainability methods are used for AML decisions, and what do investigators need from an explanation? If something is not reported, write \"not reported\". Do not invent pages, metrics or methods. Do not combine different sources in one row. Give the page or section in every row.",
+  "input_sources": "Notebook with 23 PDFs; batch A sources",
+  "output_summary": "6 matrix rows returned with all 10 columns and section-level locations. Content looked plausible. One citation had an invented paper title (P031). One figure (P003 expert agreement 0.847) is doubtful. Source locations list many sections per row, so they are broad.",
+  "verification_method": "PDF page/section (spot check of 6 claims)",
+  "verification_result": "partly accurate",
+  "decision": "edited",
+  "changes_made": "P031 citation title corrected from the PDF; P003 kappa flagged for audit; markdown removed when copying into the matrix",
+  "issue_flags": "wrong citation title; doubtful metric; broad source locations",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-004",
+  "datetime": "2026-12-04",
+  "stage": "5 Matrix",
+  "tool": "NotebookLM",
+  "model_version": "not shown",
+  "purpose": "N1 matrix rows, batch B (P039, P040, P041, P042, P046, P047)",
+  "prompt_full": "Only process these sources: P039, P040, P041, P042, P046, P047 (paper_id = the P-number at the start of each file name).\nUse only the uploaded sources. For each source return one row with columns: paper_id, citation, aim, data_context, method, key_finding, error_information, limitation, relevance_to_case, source_location. Judge relevance_to_case against my question: Which explainability methods are used for AML decisions, and what do investigators need from an explanation? If something is not reported, write \"not reported\". Do not invent pages, metrics or methods. Do not combine different sources in one row. Give the page or section in every row.",
+  "input_sources": "Notebook with 23 PDFs; batch B sources",
+  "output_summary": "6 matrix rows returned with all columns. Most checked facts matched the PDFs. One overstated claim (P047 'zero-shot', paper is few-shot only). One figure not findable in the PDF text (P041 F1 = 1.00). P040 reflects an inconsistency in the paper itself. Source locations again broad.",
+  "verification_method": "PDF page/section (spot check of 7 claims)",
+  "verification_result": "partly accurate",
+  "decision": "edited",
+  "changes_made": "P047 'zero-shot' removed; P041 and P040 flagged for audit",
+  "issue_flags": "overstated method claim; unverifiable metric; inconsistency in source paper",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-005",
+  "datetime": "2026-12-04",
+  "stage": "5 Matrix",
+  "tool": "NotebookLM",
+  "model_version": "not shown",
+  "purpose": "N1 matrix rows, batch C (P052, P056, P058, P060, P062, P063)",
+  "prompt_full": "Only process these sources: P052, P056, P058, P060, P062, P063 (paper_id = the P-number at the start of each file name).\nUse only the uploaded sources. For each source return one row with columns: paper_id, citation, aim, data_context, method, key_finding, error_information, limitation, relevance_to_case, source_location. Judge relevance_to_case against my question: Which explainability methods are used for AML decisions, and what do investigators need from an explanation? If something is not reported, write \"not reported\". Do not invent pages, metrics or methods. Do not combine different sources in one row. Give the page or section in every row.",
+  "input_sources": "Notebook with 23 PDFs; batch C sources",
+  "output_summary": "6 matrix rows returned. All 11 spot-checked numbers matched the PDFs. One citation had a wrong paper title again (P052), the second invented title so far. Source locations are section-level and broad. P062 location lists 'References', which is not a real evidence location.",
+  "verification_method": "PDF page/section (spot check of 12 claims)",
+  "verification_result": "partly accurate",
+  "decision": "edited",
+  "changes_made": "P052 citation title corrected from the PDF",
+  "issue_flags": "wrong citation title; broad source locations",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-006",
+  "datetime": "2026-12-04",
+  "stage": "5 Matrix",
+  "tool": "NotebookLM",
+  "model_version": "not shown",
+  "purpose": "N1 matrix rows, batch D (P065, P068, P073, P078, P080)",
+  "prompt_full": "Only process these sources: P065, P068, P073, P078, P080 (paper_id = the P-number at the start of each file name).\nUse only the uploaded sources. For each source return one row with columns: paper_id, citation, aim, data_context, method, key_finding, error_information, limitation, relevance_to_case, source_location. Judge relevance_to_case against my question: Which explainability methods are used for AML decisions, and what do investigators need from an explanation? If something is not reported, write \"not reported\". Do not invent pages, metrics or methods. Do not combine different sources in one row. Give the page or section in every row.",
+  "input_sources": "Notebook with 23 PDFs; batch D sources",
+  "output_summary": "5 matrix rows returned. Numbers for P065, P068, P073 and P078 matched the PDFs. P080 contained an invented quote ('scratching heads') and a participant-sector breakdown that is not in the text and is impossible for 8 people. Shows that qualitative studies are where NotebookLM embellishes most.",
+  "verification_method": "PDF page/section (spot check of 14 claims)",
+  "verification_result": "partly accurate",
+  "decision": "edited",
+  "changes_made": "P080 invented quote removed; P080 sector breakdown flagged as unverified",
+  "issue_flags": "invented quote; unverifiable sample breakdown",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-007",
+  "datetime": "2026-12-04",
+  "stage": "5 Matrix",
+  "tool": "NotebookLM",
+  "model_version": "not shown",
+  "purpose": "N2 method and data comparability table for all 23 sources",
+  "prompt_full": "Compare only the methods, data types and evaluation approaches in the uploaded sources. Return a table: paper_id; method; data type and origin; evaluation measures; comparability warning. Treat measures as directly comparable only when dataset, definition and evaluation design match. Do not create a universal ranking. If a source does not report the dataset or definition, write \"not reported\".",
+  "input_sources": "Notebook with 23 PDFs (all sources)",
+  "output_summary": "Comparability table for 23 sources. Useful catch: P031 temporal-graph results are projections, not real runs. Errors: P078 model named as XGBoost (paper uses CatBoost); P080 scores invented a \"Higher Accuracy 8.9\" row and gave Scalability 8.4 instead of 8.2. P046 \"21 experts\" not in the text. No universal ranking was produced, as asked.",
+  "verification_method": "PDF page/section (spot check of 7 claims)",
+  "verification_result": "partly accurate",
+  "decision": "edited",
+  "changes_made": "P078 model corrected to CatBoost; P080 scores corrected from Table 6; P046 expert count flagged",
+  "issue_flags": "wrong model name; invented table row; unverifiable count",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-008",
+  "datetime": "2026-12-04",
+  "stage": "5 Matrix",
+  "tool": "NotebookLM",
+  "model_version": "not shown",
+  "purpose": "N3 limitations, contradictions and gaps across all 23 sources",
+  "prompt_full": "From the uploaded sources build three lists: 1) limitations stated by the authors; 2) places where sources conclude differently or use different definitions; 3) gaps the sources do not cover regarding: Which explainability methods are used for AML decisions, and what do investigators need from an explanation? Give paper_id and page/section for every item. If there is no contradiction, say so. Separate author-reported limitations from possible interpretations.",
+  "input_sources": "Notebook with 23 PDFs (all sources)",
+  "output_summary": "Three useful lists: limitations for all 23 papers, 6 disagreements (e.g. attention weights as explanations, banks vs supervisors on what XAI means) and 6 gaps (e.g. no field evidence that XAI helps investigators). Page numbers are wrong: they exceed paper length (P032 p. 204 for a 20-page paper), so only section references are usable. One invented claim (P031 latency).",
+  "verification_method": "PDF page/section (spot check of 6 claims)",
+  "verification_result": "partly accurate",
+  "decision": "edited",
+  "changes_made": "All \"p.\" page numbers marked unusable; P031 latency claim and P046 interviewee count flagged as not found",
+  "issue_flags": "invalid page numbers; invented claim",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-009",
+  "datetime": "2026-12-04",
+  "stage": "5 Matrix",
+  "tool": "NotebookLM",
+  "model_version": "not shown",
+  "purpose": "N5 themes, evidence strength and chain candidates",
+  "prompt_full": "Group the findings from the uploaded sources into 3-5 themes. For each theme list supporting paper_ids, strength of evidence (low/medium/high with short justification) and conflicting sources. Then propose 3 chain candidates in the format \"source finding -> possible interpretation -> design-decision question\". These are candidates for me to verify; do not present them as final conclusions.",
+  "input_sources": "Notebook with 23 PDFs (all sources)",
+  "output_summary": "4 themes and 3 chain candidates. The 3 chain findings were confirmed in P031, P039 and P060. Evidence strength was overrated: themes 1 and 4 rated high although most evidence is synthetic or benchmark data, theme 2 rated high on small qualitative samples. Chains were rewritten and a fourth added from P068.",
+  "verification_method": "PDF page/section (3 chain findings checked)",
+  "verification_result": "partly accurate",
+  "decision": "edited",
+  "changes_made": "Evidence strength downgraded; chains rewritten into G##_chains.csv with paper_ids and limitations; added chain C4 (P068)",
+  "issue_flags": "overrated evidence strength; overstated wording (\"exclusively\")",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-010",
+  "datetime": "2026-12-04",
+  "stage": "6 Audit",
+  "tool": "Claude Code",
+  "model_version": "Opus 5.5",
+  "purpose": "Check 10 randomly selected matrix cells against the PDFs",
+  "prompt_full": "Do the audit for me: check each of the 10 cells in G##_audit.csv against the PDF text and fill in result and note.",
+  "input_sources": "G##_audit.csv (10 cells, random seed 20261204, 9 sources); 9 PDFs",
+  "output_summary": "All 10 cells checked by searching the PDF text. 6 accurate, 4 partly accurate, 0 inaccurate. The partly accurate cells contained no wrong numbers; they added facts not in the paper (P020 49 time steps, P042 8,213 fraud cases) or framed results wrongly (P020 clustering metrics as classification performance, P052 \"path visualizations\").",
+  "verification_method": "PDF page/section (text search per claim part)",
+  "verification_result": "not checked",
+  "decision": "accepted",
+  "changes_made": "",
+  "issue_flags": "AI-assisted audit; student re-check of at least 2 cells pending",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-011",
+  "datetime": "2026-12-04",
+  "stage": "7 Dashboard",
+  "tool": "Claude Code",
+  "model_version": "Opus 5.5",
+  "purpose": "Generate the bilingual offline dashboard from the six data tables (D1 requirements)",
+  "prompt_full": "Build the dashboard HTML for me to send to the teacher. Requirements taken from prompt D1: Create one complete, locally working bilingual HTML dashboard for my literature-analysis task. Use only the data I provide. Sections 1-9 as listed in D1; rules: no invented records, DOIs, pages, metrics or numbers; missing values as \"not supplied\"; unverified cells marked with text; show accepted entries without verification; state sample size. Technical: one .html file, inline CSS/JS, no CDN or fetch, JSON script blocks read with textContent/JSON.parse, no innerHTML with input data, LV/EN switch, empty-result message, labelled inputs, responsive 375/1280 px, scrollable tables, print stylesheet, state in memory only.",
+  "input_sources": "G##_search_log.csv, flow counts, G##_matrix.csv, G##_audit.csv, G##_chains.csv, G##_prompt_journal.csv, G##_fulltext_status.csv, N3 gaps list",
+  "output_summary": "Single HTML file with embedded JSON blocks and the nine D1 sections. Derived fields (year from screening file, data-type and XAI-method groups) are labelled as my own classification. Reviewed with R1 (PJ-012); R1 findings fixed in a second build.",
+  "verification_method": "Other source: R1 independent review (PJ-012) plus scripted browser check of filters, LV/EN switch and console errors",
+  "verification_result": "partly accurate",
+  "decision": "edited",
+  "changes_made": "Fixed after R1: PJ links per section, verification status on gaps and chains, comparability warnings in the matrix, LV translations, error-rate definition, print shows full rows, counts corrected (8 off-topic, 35 overlap)",
+  "issue_flags": "R1 found 13 issues, none about invented data",
+  "data_check_ok": "TRUE"
+ },
+ {
+  "entry_id": "PJ-012",
+  "datetime": "2026-12-04",
+  "stage": "7 Dashboard",
+  "tool": "Claude Code (separate reviewer agent)",
+  "model_version": "Opus 5.5",
+  "purpose": "R1 independent review of the dashboard against the data",
+  "prompt_full": "Review my dashboard HTML against my data. Look for invented records; wrong counts; unverified AI findings; unjustified cross-dataset comparison; missing prompt-journal linkage; use of innerHTML with input data; LV/EN mismatches; broken filters. Return a table: ID, excerpt, issue, severity, fix and how to verify manually. Distinguish code inspection from execution; do not invent test results. [G##_dashboard.html and all CSV files]",
+  "input_sources": "G##_dashboard.html, G##_search_log.csv, G##_matrix.csv, G##_audit.csv, G##_chains.csv, G##_prompt_journal.csv, G##_fulltext_status.csv, G##_screening.csv",
+  "output_summary": "No invented records, data blocks match the CSVs, no innerHTML with input data, audit sample reproduces with the seed. 13 issues: missing verification status on gaps/chains and on the AI audit, missing PJ links, 2 wrong counts (9 vs 8 off-topic, 34 vs 35 overlap), LV translation gaps, print hides full rows.",
+  "verification_method": "Other source: re-ran the reviewer's count checks on the CSVs; P068 and P078 chain figures checked in the PDFs",
+  "verification_result": "accurate",
+  "decision": "accepted",
+  "changes_made": "All 13 findings fixed in the dashboard build",
+  "issue_flags": "",
+  "data_check_ok": "TRUE"
+ }
+]</script>
+<script type="application/json" id="gapsData">[
+ {
+  "type": "gap",
+  "text": "No field evidence that showing XAI output changes investigator review time, fatigue or error rate in live work.",
+  "paper_ids": "P032, P040, P060",
+  "sections": "P032 Sec. VI.E, XII; P040 Sec. 8; P060 Sec. 1.6 (from NotebookLM, not checked)",
+  "text_lv": "Nav lauka pierādījumu, ka XAI rezultātu rādīšana maina izmeklētāju pārskatīšanas laiku, nogurumu vai kļūdu īpatsvaru reālā darbā.",
+  "verified": "not checked",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "gap",
+  "text": "No regulatory standard for what counts as a sufficient, auditable explanation.",
+  "paper_ids": "P032, P046",
+  "sections": "P032 Sec. X-XII; P046 Sec. 4.3 (from NotebookLM, not checked)",
+  "text_lv": "Nav regulatīva standarta tam, kas ir pietiekams, auditējams skaidrojums.",
+  "verified": "not checked",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "gap",
+  "text": "Post-hoc attributions (SHAP, LIME, GNNExplainer) show correlation, not causality, which limits their use as SAR evidence.",
+  "paper_ids": "P031, P040",
+  "sections": "P031 Sec. V.4; P040 Sec. 8",
+  "text_lv": "Post-hoc attiecinājumi (SHAP, LIME, GNNExplainer) rāda korelāciju, nevis cēloņsakarību, tāpēc to izmantošana kā SAR pierādījums ir ierobežota.",
+  "verified": "checked: P040 Sec. 8 states SHAP reflects correlation, not causal effect; P031 part not checked",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "gap",
+  "text": "No tested way to turn technical plots into plain investigator language.",
+  "paper_ids": "P039, P046, P063",
+  "sections": "P039 Sec. 5.5; P046 Sec. 4.3; P063 Sec. 5.2 (from NotebookLM, not checked)",
+  "text_lv": "Nav pārbaudīta veida, kā tehniskus grafikus pārvērst izmeklētājam saprotamā valodā.",
+  "verified": "not checked",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "gap",
+  "text": "Tabular feature explanations cannot explain multi-hop, network-level laundering patterns.",
+  "paper_ids": "P002, P040, P042",
+  "sections": "interpretation by NotebookLM, not an author statement (from NotebookLM, not checked)",
+  "text_lv": "Tabulāri pazīmju skaidrojumi nevar izskaidrot vairāku soļu, tīkla līmeņa naudas atmazgāšanas shēmas.",
+  "verified": "not checked (NotebookLM interpretation, not an author statement)",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "gap",
+  "text": "No check of whether an explanation is still valid after concept drift.",
+  "paper_ids": "P031, P060",
+  "sections": "P031 Sec. V.2; P060 Sec. 1.6 (from NotebookLM, not checked)",
+  "text_lv": "Nav pārbaudes, vai skaidrojums joprojām ir derīgs pēc datu sadalījuma maiņas (concept drift).",
+  "verified": "not checked",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "disagreement",
+  "text": "Attention weights as explanations: used directly in P003 and P020; P031 finds weak agreement with GNNExplainer (Spearman rho about 0.31, checked) and warns against it.",
+  "paper_ids": "P003, P020 vs P031",
+  "sections": "P031 Sec. V.3",
+  "text_lv": "Uzmanības svari kā skaidrojums: P003 un P020 tos izmanto tieši; P031 atrod vāju saskaņu ar GNNExplainer (Spearman rho ap 0,31, pārbaudīts) un brīdina no tā.",
+  "verified": "checked: P031 rho 0.31 found in the PDF",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "disagreement",
+  "text": "What \"XAI\" means: banks focus on local reasons for one alert, supervisors want documentation of the whole process.",
+  "paper_ids": "P046",
+  "sections": "P046 Sec. 5",
+  "text_lv": "Ko nozīmē \"XAI\": bankas koncentrējas uz lokāliem iemesliem vienam brīdinājumam, uzraugi vēlas visa procesa dokumentāciju.",
+  "verified": "checked: P046 SHAP output given to investigators (Sec. 4); supervisor side not checked",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "disagreement",
+  "text": "Trust and XAI: P032 and P080 assume XAI builds trust; P039 and P063 find that role and closeness to the model decide how XAI is used.",
+  "paper_ids": "P032, P080 vs P039, P063",
+  "sections": "P039 Sec. 5-6; P063 Sec. 5-6",
+  "text_lv": "Uzticēšanās un XAI: P032 un P080 pieņem, ka XAI veido uzticēšanos; P039 un P063 atrod, ka loma un tuvums modelim nosaka, kā XAI tiek izmantots.",
+  "verified": "checked: P039 Sec. 5.5 roles and use cases; P032/P080 side not checked",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "disagreement",
+  "text": "Ground truth is defined differently: rule flags (P058), reported customers (P078), cases confirmed by authorities with a 7-day lag (P068, checked).",
+  "paper_ids": "P058, P068, P078",
+  "sections": "P058 Sec. 2.2.2; P068 Sec. 3.1; P078 Sec. 4.1",
+  "text_lv": "Patiesība (ground truth) definēta atšķirīgi: noteikumu karogi (P058), ziņotie klienti (P078), iestāžu apstiprināti gadījumi ar 7 dienu nobīdi (P068, pārbaudīts).",
+  "verified": "checked: P068 7-day lag found in the PDF; P058 and P078 labels match the matrix rows",
+  "journal_ref": "PJ-008 (N3)"
+ },
+ {
+  "type": "disagreement",
+  "text": "Static metrics per transaction vs time-aware metrics per customer; P078 says static metrics overstate real performance.",
+  "paper_ids": "P002, P040, P041, P042 vs P078",
+  "sections": "P078 Sec. 3.2, 4.3",
+  "text_lv": "Statiski rādītāji katram darījumam pret laikā balstītiem rādītājiem katram klientam; P078 norāda, ka statiski rādītāji pārvērtē reālo sniegumu.",
+  "verified": "checked: P078 trapezoid-based custom precision found in the PDF",
+  "journal_ref": "PJ-008 (N3)"
+ }
+]</script>
+<script type="application/json" id="fulltext">[
+ {
+  "paper_id": "P002",
+  "first_author": "Zuo",
+  "year": "2026",
+  "title": "A Bayesian-Optimized XGBoost Approach for Money Laundering Risk Prediction in Financial Transactions",
+  "doi": "10.3390/info17040324",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P003",
+  "first_author": "Uddin",
+  "year": "2026",
+  "title": "A FinCEN-Aligned Framework for Explainable Graph Neural Networks for Fraud Contagion Detection and Automated SAR Generation in U.S. Interbank Payment Networks",
+  "doi": "10.1109/aims71270.2026.11712793",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P020",
+  "first_author": "Perera",
+  "year": "2026",
+  "title": "Attention-Guided Subgraph Analysis for Interpretable Cryptocurrency Anti-Money Laundering",
+  "doi": "10.1109/imns67862.2026.11655313",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P031",
+  "first_author": "Adamyk",
+  "year": "2026",
+  "title": "Detecting Suspicious Transactions in Blockchain Networks Using Temporal Graph AI",
+  "doi": "10.1109/acit69831.2026.11700079",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P032",
+  "first_author": "Diaz",
+  "year": "2025",
+  "title": "Dynamic Trust Modulation and Human Oversight in AI-Driven AML Systems: A Conceptual Framework for Compliance",
+  "doi": "10.14569/ijacsa.2025.0161209",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P033",
+  "first_author": "Rodin",
+  "year": "2025",
+  "title": "Enhanced Anti-Money Laundering Transaction Monitoring via Fuzzy Equivalence in Rule-Based Systems",
+  "doi": "10.1007/978-3-031-97228-7_22",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P039",
+  "first_author": "Gerlings",
+  "year": "2026",
+  "title": "Explainable AI in Context: Investigating How AI Use Cases Shape Stakeholders' Use in High-Stakes Organizations",
+  "doi": "10.1111/isj.70059",
+  "status": "full text",
+  "note": "Open-access (CC BY 4.0) published PDF from the CBS research portal"
+ },
+ {
+  "paper_id": "P040",
+  "first_author": "Mazumder",
+  "year": "2026",
+  "title": "Explainable and fair anti-money laundering models using a reproducible SHAP framework for financial institutions",
+  "doi": "10.1007/s44163-026-00944-7",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P041",
+  "first_author": "Narasapuram",
+  "year": "2026",
+  "title": "Explainable artificial intelligence models for detecting suspicious bank transactions",
+  "doi": "10.1007/s13042-026-02994-w",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P042",
+  "first_author": "Tair",
+  "year": "2026",
+  "title": "Explainable Machine Learning for Risk-Based Transaction Monitoring",
+  "doi": "10.1109/sist61674.2026.11596060",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P044",
+  "first_author": "Singla",
+  "year": "2026",
+  "title": "Explainable Temporal and Cost-Sensitive Machine Learning for Illicit Bitcoin Transaction Detection on the Elliptic++ Dataset",
+  "doi": "10.10118/ssfj/2610880",
+  "status": "unavailable",
+  "note": "DOI in record is invalid and the paper could not be found online"
+ },
+ {
+  "paper_id": "P046",
+  "first_author": "Kuiper",
+  "year": "2022",
+  "title": "Exploring Explainable AI in the Financial Sector: Perspectives of Banks and Supervisory Authorities",
+  "doi": "10.1007/978-3-030-93842-0_6",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P047",
+  "first_author": "Pirmorad",
+  "year": "2025",
+  "title": "Exploring the In-Context Learning Capabilities of LLMs for Money Laundering Detection in Financial Graphs",
+  "doi": "10.1109/icdmw69685.2025.00026",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P052",
+  "first_author": "Capozzi",
+  "year": "2025",
+  "title": "FlowSeries: flow analysis on financial networks",
+  "doi": "10.1007/s41109-025-00711-0",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P056",
+  "first_author": "Tatulli",
+  "year": "2023",
+  "title": "HAMLET: A Transformer Based Approach for Money Laundering Detection",
+  "doi": "10.1007/978-3-031-34671-2_17",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P057",
+  "first_author": "Ramadhan",
+  "year": "2025",
+  "title": "Harnessing machine learning for money laundering detection: a criminological theory-centric approach",
+  "doi": "10.1108/jmlc-04-2024-0083",
+  "status": "abstract only",
+  "note": "Paywalled (Emerald); no open copy found, no access via RTU"
+ },
+ {
+  "paper_id": "P058",
+  "first_author": "Kungu",
+  "year": "2026",
+  "title": "Hybrid deep learning for anti-money laundering: Unsupervised detection of emerging schemes via feature fusion and explainable artificial intelligence",
+  "doi": "10.1016/j.mlwa.2026.100856",
+  "status": "full text",
+  "note": "Open-access PDF from journal site (Machine Learning with Applications)"
+ },
+ {
+  "paper_id": "P060",
+  "first_author": "Mapaila",
+  "year": "2026",
+  "title": "Integrating Model Explainability and Uncertainty Quantification for Trustworthy Fraud Detection",
+  "doi": "10.3390/technologies14040212",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P062",
+  "first_author": "Turksen",
+  "year": "2024",
+  "title": "Legal implications of automated suspicious transaction monitoring: enhancing integrity of AI",
+  "doi": "10.1057/s41261-024-00233-2",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P063",
+  "first_author": "Gerlings",
+  "year": "2023",
+  "title": "Machine Learning in Transaction Monitoring: The Prospect of xAI",
+  "doi": "",
+  "status": "full text",
+  "note": "Open-access copy from arXiv 2210.07648 (HICSS 2023 version)"
+ },
+ {
+  "paper_id": "P065",
+  "first_author": "Xiao",
+  "year": "2025",
+  "title": "Meta-Learning Enhanced Explainability of Large Language Models for Low-Sample Transaction Monitoring in AML Compliance",
+  "doi": "10.1145/3764727.3764744",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P068",
+  "first_author": "Gu",
+  "year": "2026",
+  "title": "Optimization of Anti-Money Laundering Detection Models Based on Causal Reasoning and Interpretable Artificial Intelligence and Its Empirical Study on Financial System Stability",
+  "doi": "10.1145/3785706.3785754",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P073",
+  "first_author": "Gu",
+  "year": "2026",
+  "title": "Research on the Construction of a Human-Machine Collaborative Anti-Money Laundering System and Its Efficiency and Accuracy Enhancement in Suspicious Transaction Identification",
+  "doi": "10.1145/3800227.3800306",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ },
+ {
+  "paper_id": "P078",
+  "first_author": "Tertychnyi",
+  "year": "2022",
+  "title": "Time-aware and interpretable predictive monitoring system for Anti-Money Laundering",
+  "doi": "10.1016/j.mlwa.2022.100306",
+  "status": "full text",
+  "note": "Open-access PDF from journal site (Machine Learning with Applications)"
+ },
+ {
+  "paper_id": "P080",
+  "first_author": "Oztas",
+  "year": "2024",
+  "title": "Transaction monitoring in anti-money laundering: A qualitative analysis and points of view from industry",
+  "doi": "10.1016/j.future.2024.05.027",
+  "status": "full text",
+  "note": "PDF found by Zotero Find Full Text, 2026-12-04"
+ }
+]</script>
+
+<script>
+(function(){
+"use strict";
+function data(id){ return JSON.parse(document.getElementById(id).textContent); }
+var CASE=data("caseInfo"), LOG=data("searchLog"), FLOW=data("flow")[0], M=data("matrix"), AUD=data("audit"),
+    CH=data("chains"), PJ=data("promptJournal"), GAPS=data("gapsData"), FT=data("fulltext");
+var NS="not supplied";
+var T={
+ en:{title:"BIS 09: Explainability in AML models (case 02), literature matrix dashboard",
+  s1:"1. Case and research question",s2:"2. Search flow",s3:"3. Scopus and WoS search log",s4:"4. Evidence matrix",
+  s5:"5. Limitations and gaps",s6:"6. AI extraction audit",s7:"7. Chains: finding → interpretation → decision",
+  s8:"8. Prompt journal",s9:"9. Sources and limitations",
+  rq:"Research question",cs:"Case",focus:"Dashboard focus",caution:"Case caution",student:"Student code",
+  matrixIntro:"All matrix rows were extracted with NotebookLM. No row is fully verified; individual claims were spot-checked and 10 cells were audited (section 6). Year, data type and XAI method group are my own classification of each paper.",
+  fYear:"Year",fMethod:"XAI method group",fData:"Data type",fLimit:"Limitation contains",fVer:"Verified",
+  all:"All",yes:"Verified",no:"Not verified",shown:"Shown",of:"of",rows:"rows",entries:"entries",
+  empty:"No results match the selected filters.",
+  unv:"NOT VERIFIED",ver:"VERIFIED",details:"Full row",note:"Verification note",
+  stage:"Stage",tool:"Tool",fStage:"Stage",fTool:"Tool",fVres:"Verification result",fDec:"Decision",
+  byStage:"Entries by stage",byTool:"Entries by tool",
+  warnAcc:"Accepted without a verification result",noneAcc:"None: every accepted entry has a verification result.",
+  overlap:"Overlap",flowNote:"Counts are taken from my search log, Zotero and the full-text status table.",
+  auditRate:"Error rate",cells:"cells",sources:"sources",sample:"Sample",
+  auditMethod:"Selection: 10 cells drawn with Python random.sample, seed 20261204, from the columns data_context, method, key_finding, error_information and limitation of all 23 rows.",
+  extra:"Additional errors found during extraction (outside the random sample)",
+  disagree:"Disagreements between sources",gapsH:"Gaps in the literature",authorLim:"Author-reported limitations (from the matrix)",
+  gapsNote:"From NotebookLM prompt N3. Page numbers in that answer were invalid (larger than the papers), so only section-level references are kept.",
+  excluded:"Included candidates without full text (not in the matrix)",tools:"Tools and limits of this work",
+  q:"Query",db:"Database",date:"Date",filters:"Filters",hits:"Hits",exp:"Exported",file:"RIS file",
+  pid:"ID",cit:"Citation",year:"Year",dtype:"Data type",xai:"XAI method group",finding:"Key finding",lim:"Limitation",
+  eq:"Evidence quality",loc:"Source location",verified:"Verified",column:"Column",claim:"AI claim",result:"Result",
+  finding2:"Source finding",interp:"Interpretation",decision:"Design decision",papers:"Papers",
+  purpose:"Purpose",vm:"Verification method",vr:"Verification result",dec:"Decision",summary:"Output summary",prompt:"Exact prompt",changes:"Changes made",flags:"Issue flags",datacheck:"No personal data",
+  status:"Status",note:"Note",model_version:"Model version",input_sources:"Input sources",
+  errDef:"Error = partly accurate + inaccurate cells.",compWarn:"Performance figures come from different datasets (synthetic, benchmark, real bank, qualitative) and are not comparable across papers. Open \"Full row\" to see each paper's comparability warning (N2, PJ-007).",
+  pjRef:"Prompt journal",compH:"Comparability warning",srcEn:"Extracted source text is shown in English.",chainVer:"Verification",unavail:"Unavailable",gapVer:"Verification",auditPJ:"Audit logged as PJ-010; random sample reproducible with the seed.",chainPJ:"Chain candidates from NotebookLM N5 (PJ-009), rewritten and checked by me.",navLabel:"Sections"},
+ lv:{title:"BIS 09: Izskaidrojamība AML modeļos (2. gadījums), literatūras matricas panelis",
+  s1:"1. Gadījums un pētījuma jautājums",s2:"2. Meklēšanas plūsma",s3:"3. Scopus un WoS meklēšanas žurnāls",s4:"4. Pierādījumu matrica",
+  s5:"5. Ierobežojumi un nepilnības",s6:"6. AI izguves audits",s7:"7. Ķēdes: atziņa → interpretācija → lēmums",
+  s8:"8. Uzvedņu žurnāls",s9:"9. Avoti un ierobežojumi",
+  rq:"Pētījuma jautājums",cs:"Gadījums",focus:"Paneļa uzsvars",caution:"Gadījuma brīdinājums",student:"Studenta kods",
+  matrixIntro:"Visas matricas rindas izgūtas ar NotebookLM. Neviena rinda nav pilnībā pārbaudīta; atsevišķi apgalvojumi pārbaudīti izlases veidā, un 10 šūnas auditētas (6. sadaļa). Gads, datu veids un XAI metodes grupa ir mana klasifikācija.",
+  fYear:"Gads",fMethod:"XAI metodes grupa",fData:"Datu veids",fLimit:"Ierobežojums satur",fVer:"Pārbaudīts",
+  all:"Visi",yes:"Pārbaudīts",no:"Nav pārbaudīts",shown:"Rādīti",of:"no",rows:"rindām",entries:"ierakstiem",
+  empty:"Izvēlētajiem filtriem neatbilst neviens rezultāts.",
+  unv:"NAV PĀRBAUDĪTS",ver:"PĀRBAUDĪTS",details:"Visa rinda",note:"Pārbaudes piezīme",
+  stage:"Posms",tool:"Rīks",fStage:"Posms",fTool:"Rīks",fVres:"Pārbaudes rezultāts",fDec:"Lēmums",
+  byStage:"Ieraksti pa posmiem",byTool:"Ieraksti pa rīkiem",
+  warnAcc:"Pieņemti bez pārbaudes rezultāta",noneAcc:"Nav: katram pieņemtajam ierakstam ir pārbaudes rezultāts.",
+  overlap:"Pārklājums",flowNote:"Skaitļi ņemti no meklēšanas žurnāla, Zotero un pilnteksta statusa tabulas.",
+  auditRate:"Kļūdu īpatsvars",cells:"šūnas",sources:"avoti",sample:"Izlase",
+  auditMethod:"Atlase: 10 šūnas izvēlētas ar Python random.sample, seed 20261204, no kolonnām data_context, method, key_finding, error_information un limitation visās 23 rindās.",
+  extra:"Papildu kļūdas, kas atrastas izguves laikā (ārpus nejaušās izlases)",
+  disagree:"Atšķirības starp avotiem",gapsH:"Nepilnības literatūrā",authorLim:"Autoru norādītie ierobežojumi (no matricas)",
+  gapsNote:"No NotebookLM uzvednes N3. Lappušu numuri atbildē bija nederīgi (lielāki par rakstu apjomu), tāpēc saglabātas tikai sadaļu atsauces.",
+  excluded:"Iekļautie kandidāti bez pilnteksta (nav matricā)",tools:"Rīki un šī darba ierobežojumi",
+  q:"Vaicājums",db:"Datubāze",date:"Datums",filters:"Filtri",hits:"Rezultāti",exp:"Eksportēti",file:"RIS fails",
+  pid:"ID",cit:"Atsauce",year:"Gads",dtype:"Datu veids",xai:"XAI metodes grupa",finding:"Galvenā atziņa",lim:"Ierobežojums",
+  eq:"Pierādījumu kvalitāte",loc:"Avota vieta",verified:"Pārbaudīts",column:"Kolonna",claim:"AI apgalvojums",result:"Rezultāts",
+  finding2:"Avota atziņa",interp:"Interpretācija",decision:"Dizaina lēmums",papers:"Raksti",
+  purpose:"Mērķis",vm:"Pārbaudes veids",vr:"Pārbaudes rezultāts",dec:"Lēmums",summary:"Rezultāta kopsavilkums",prompt:"Precīza uzvedne",changes:"Ko mainīju",flags:"Problēmu atzīmes",datacheck:"Nav personas datu",
+  status:"Statuss",note:"Piezīme",model_version:"Modeļa versija",input_sources:"Ievades avoti",
+  errDef:"Kļūda = daļēji pareizas + kļūdainas šūnas.",compWarn:"Snieguma rādītāji nāk no dažādām datu kopām (sintētiskām, etalona, reālām bankas, kvalitatīvām) un nav salīdzināmi starp rakstiem. Atveriet \"Visa rinda\", lai redzētu katra raksta salīdzināmības brīdinājumu (N2, PJ-007).",
+  pjRef:"Uzvedņu žurnāls",compH:"Salīdzināmības brīdinājums",srcEn:"Izgūtais avotu teksts parādīts angliski.",chainVer:"Pārbaude",unavail:"Nav pieejams",gapVer:"Pārbaude",auditPJ:"Audits reģistrēts kā PJ-010; nejaušā izlase atkārtojama ar seed.",chainPJ:"Ķēžu kandidāti no NotebookLM N5 (PJ-009), pārrakstīti un pārbaudīti.",navLabel:"Sadaļas"}
+};
+var VAL_LV={"accurate":"pareizi","partly accurate":"daļēji pareizi","inaccurate":"kļūdaini","unverifiable":"nepārbaudāms","not checked":"nav pārbaudīts","not verified":"nav pārbaudīts","accepted":"pieņemts","edited":"labots","rejected":"noraidīts",
+ "Real bank data":"Reāli bankas dati","Synthetic or public benchmark":"Sintētiski vai publiski etalona dati","Qualitative (interviews, case study)":"Kvalitatīvi (intervijas, gadījuma izpēte)","Conceptual or literature review":"Konceptuāls vai literatūras apskats",
+ "Feature attribution (SHAP/LIME)":"Pazīmju attiecinājums (SHAP/LIME)","Graph explanations (GNNExplainer, attention, paths)":"Grafu skaidrojumi (GNNExplainer, uzmanība, ceļi)","Counterfactual or causal":"Kontrafaktiski vai cēloņsakarību","LLM or narrative explanations":"LLM vai naratīvi skaidrojumi","Interpretable by design or proxy model":"Interpretējams pēc konstrukcijas vai aizstājējmodelis","Stakeholder or requirements study":"Ieinteresēto pušu vai prasību pētījums"};
+var COLS={en:{doi:"DOI",aim:"Aim",data_context:"Data context",method:"Method",key_finding:"Key finding",error_information:"Error information",limitation:"Limitation",relevance_to_case:"Relevance to case",evidence_quality:"Evidence quality",source_location:"Source location",verified:"Verified",verification_note:"Verification note",journal_ref:"Prompt journal",comparability_warning:"Comparability warning"},
+ lv:{doi:"DOI",aim:"Mērķis",data_context:"Datu konteksts",method:"Metode",key_finding:"Galvenā atziņa",error_information:"Kļūdu informācija",limitation:"Ierobežojums",relevance_to_case:"Nozīme gadījumam",evidence_quality:"Pierādījumu kvalitāte",source_location:"Avota vieta",verified:"Pārbaudīts",verification_note:"Pārbaudes piezīme",journal_ref:"Uzvedņu žurnāls",comparability_warning:"Salīdzināmības brīdinājums"}};
+function tv(x){ x=v(x); return (lang==="lv"&&VAL_LV[x])?VAL_LV[x]:x; }
+function loc(o,k){ return (lang==="lv"&&o[k+"_lv"]!==undefined)?o[k+"_lv"]:o[k]; }
+var lang="en";
+function t(k){ return (T[lang][k]!==undefined)?T[lang][k]:k; }
+function v(x){ return (x===undefined||x===null||String(x).trim()==="")?NS:String(x); }
+function el(tag,attrs,kids){
+  var e=document.createElement(tag);
+  if(attrs){ for(var k in attrs){ if(k==="text") e.textContent=attrs[k]; else if(k==="cls") e.className=attrs[k]; else e.setAttribute(k,attrs[k]); } }
+  (kids||[]).forEach(function(c){ if(c==null) return; e.appendChild(typeof c==="string"?document.createTextNode(c):c); });
+  return e;
+}
+function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+function table(headers,rows){
+  var wrap=el("div",{cls:"tablewrap"}), tb=el("table"), thead=el("thead"), tr=el("tr");
+  headers.forEach(function(h){ tr.appendChild(el("th",{scope:"col",text:h})); });
+  thead.appendChild(tr); tb.appendChild(thead);
+  var body=el("tbody");
+  rows.forEach(function(r){ var row=el("tr"); r.forEach(function(c){ var td=el("td"); if(c instanceof Node) td.appendChild(c); else td.textContent=v(c); row.appendChild(td); }); body.appendChild(row); });
+  tb.appendChild(body); wrap.appendChild(tb); return wrap;
+}
+function tag(text,kind){ return el("span",{cls:"tag "+kind,text:text}); }
+function vtag(s){ s=v(s); var ok=/^checked/.test(s); var box=el("div",{},[tag(ok?t("ver"):t("unv"),ok?"ok":"unv")]); box.appendChild(el("div",{cls:"muted",text:s})); return box; }
+function counts(arr,key){ var o={}; arr.forEach(function(x){ var k=v(x[key]); o[k]=(o[k]||0)+1; }); return o; }
+function fillSelect(sel,values,keep){
+  var cur=sel.value; clear(sel);
+  sel.appendChild(el("option",{value:"",text:t("all")}));
+  values.forEach(function(x){ sel.appendChild(el("option",{value:x.value,text:x.label})); });
+  if(keep) sel.value=cur;
+}
+function uniq(a){ return a.filter(function(x,i){ return a.indexOf(x)===i; }).sort(); }
+
+function renderCase(){
+  var c=document.getElementById("case"); clear(c);
+  var dl=el("dl",{cls:"kv"});
+  [["cs",loc(CASE,"case")],["rq",loc(CASE,"question")],["focus",loc(CASE,"focus")],["caution",loc(CASE,"caution")],["student",loc(CASE,"student")]].forEach(function(p){
+    dl.appendChild(el("dt",{text:t(p[0])})); dl.appendChild(el("dd",{text:v(p[1])}));
+  });
+  c.appendChild(dl);
+}
+function renderFlow(){
+  var c=document.getElementById("flowOut"); clear(c);
+  var steps=[["Scopus","scopus_exported"],["WoS","wos_exported"],["Imported","imported_total"],["Duplicates merged","duplicates_merged"],["Unique","unique_records"],["Screened candidates","screened_candidates"],["Full text found","fulltext_found"],["Abstract only","abstract_only"],["Unavailable","unavailable"],["Matrix rows","matrix_rows"],["Matrix rows verified","matrix_rows_verified"]];
+  var lv={"Imported":"Importēti","Duplicates merged":"Apvienoti dublikāti","Unique":"Unikāli","Screened candidates":"Atlasītie kandidāti","Full text found":"Atrasts pilnteksts","Abstract only":"Tikai anotācija","Unavailable":"Nav pieejams","Matrix rows":"Matricas rindas","Matrix rows verified":"Pārbaudītas matricas rindas"};
+  var f=el("div",{cls:"flow"});
+  steps.forEach(function(s,i){
+    var label=(lang==="lv"&&lv[s[0]])?lv[s[0]]:s[0];
+    f.appendChild(el("div",{cls:"step"},[el("b",{text:v(FLOW[s[1]])}),el("span",{text:label}),el("code",{cls:"muted",text:s[1]})]));
+    if(i<steps.length-1) f.appendChild(el("span",{cls:"arrow","aria-hidden":"true",text:"→"}));
+  });
+  c.appendChild(f);
+  c.appendChild(el("p",{cls:"muted",text:t("flowNote")}));
+  c.appendChild(el("p",{cls:"muted",text:v(loc(FLOW,"notes"))}));
+}
+function renderSearch(){
+  var c=document.getElementById("search"); clear(c);
+  c.appendChild(table([t("pid"),t("db"),t("date"),t("q"),t("filters"),t("hits"),t("exp"),t("file")],
+    LOG.map(function(r){ return [r.query_id,r.database,r.date,el("code",{text:v(r.query_string)}),r.filters,r.hits,r.exported_n,r.ris_file]; })));
+  c.appendChild(el("p",{text:t("overlap")+": "+v(loc(FLOW,"overlap_note"))}));
+}
+function matrixFilters(){
+  fillSelect(document.getElementById("fYear"),uniq(M.map(function(r){return v(r.year);})).map(function(x){return {value:x,label:x};}),true);
+  fillSelect(document.getElementById("fMethod"),uniq([].concat.apply([],M.map(function(r){return r.xai_groups;}))).map(function(x){return {value:x,label:tv(x)};}),true);
+  fillSelect(document.getElementById("fData"),uniq(M.map(function(r){return v(r.data_type);})).map(function(x){return {value:x,label:tv(x)};}),true);
+  fillSelect(document.getElementById("fVer"),[{value:"TRUE",label:t("yes")},{value:"FALSE",label:t("no")}],true);
+}
+function renderMatrix(){
+  var c=document.getElementById("matrixOut"); clear(c);
+  var fy=document.getElementById("fYear").value, fm=document.getElementById("fMethod").value, fd=document.getElementById("fData").value,
+      fl=document.getElementById("fLimit").value.trim().toLowerCase(), fv=document.getElementById("fVer").value;
+  var rows=M.filter(function(r){
+    return (!fy||v(r.year)===fy)&&(!fm||r.xai_groups.indexOf(fm)>=0)&&(!fd||v(r.data_type)===fd)&&(!fl||v(r.limitation).toLowerCase().indexOf(fl)>=0)&&(!fv||r.verified===fv);
+  });
+  document.getElementById("matrixCount").textContent=t("shown")+": "+rows.length+" "+t("of")+" "+M.length+" "+t("rows");
+  c.appendChild(el("p",{cls:"note",role:"note",text:t("compWarn")+" "+t("srcEn")}));
+  if(!rows.length){ c.appendChild(el("p",{cls:"empty",text:t("empty")})); return; }
+  c.appendChild(table([t("pid"),t("year"),t("cit"),t("dtype"),t("xai"),t("finding"),t("lim"),t("eq"),t("verified"),t("details")],
+    rows.map(function(r){
+      var vt=(r.verified==="TRUE")?tag(t("ver"),"ok"):tag(t("unv"),"unv");
+      var d=el("details"); d.appendChild(el("summary",{text:t("details")}));
+      var dl=el("dl",{cls:"kv"});
+      ["doi","aim","data_context","method","key_finding","error_information","limitation","relevance_to_case","evidence_quality","source_location","comparability_warning","verified","verification_note","journal_ref"].forEach(function(k){
+        dl.appendChild(el("dt",{text:COLS[lang][k]})); dl.appendChild(el("dd",{text:v(r[k])}));
+      });
+      d.appendChild(dl);
+      var ver=el("div",{},[vt]); if(r.verification_note) ver.appendChild(el("div",{cls:"muted",text:r.verification_note}));
+      return [r.paper_id,r.year,r.citation,tv(r.data_type),r.xai_groups.map(tv).join("; "),r.key_finding,r.limitation,r.evidence_quality,ver,d];
+    })));
+}
+function renderGaps(){
+  var c=document.getElementById("gaps"); clear(c);
+  c.appendChild(el("p",{cls:"muted",text:t("gapsNote")}));
+  c.appendChild(el("h3",{text:t("gapsH")}));
+  c.appendChild(table([t("gapsH"),t("papers"),t("loc"),t("gapVer")],GAPS.filter(function(g){return g.type==="gap";}).map(function(g){return [loc(g,"text"),g.paper_ids,g.sections,vtag(g.verified)];})));
+  c.appendChild(el("h3",{text:t("disagree")}));
+  c.appendChild(table([t("disagree"),t("papers"),t("loc"),t("gapVer")],GAPS.filter(function(g){return g.type==="disagreement";}).map(function(g){return [loc(g,"text"),g.paper_ids,g.sections,vtag(g.verified)];})));
+  c.appendChild(el("p",{cls:"muted",text:t("pjRef")+": PJ-008 (N3)"}));
+  c.appendChild(el("h3",{text:t("authorLim")}));
+  c.appendChild(table([t("pid"),t("lim"),t("verified")],M.map(function(r){ return [r.paper_id,r.limitation,(r.verified==="TRUE")?tag(t("ver"),"ok"):tag(t("unv"),"unv")]; })));
+}
+function renderAudit(){
+  var c=document.getElementById("auditOut"); clear(c);
+  var n=AUD.length, cnt=counts(AUD,"result"), srcs=uniq(AUD.map(function(a){return a.paper_id;})).length;
+  var errs=(cnt["partly accurate"]||0)+(cnt["inaccurate"]||0);
+  var k=el("div",{cls:"kpis"});
+  [["accurate","ok"],["partly accurate","unv"],["inaccurate","bad"],["unverifiable","n"]].forEach(function(p){
+    k.appendChild(el("div",{cls:"kpi"},[el("b",{text:String(cnt[p[0]]||0)}),el("span",{text:tv(p[0])})]));
+  });
+  c.appendChild(k);
+  c.appendChild(el("p",{},[el("strong",{text:t("auditRate")+": "}),document.createTextNode(errs+" / "+n+" "+t("cells")+" ("+Math.round(errs/n*100)+"%), "+t("sample")+": n = "+n+" "+t("cells")+", "+srcs+" "+t("sources")+". "+(lang==="lv"?"Neliela izlase; nav vispārināma visai matricai.":"Small sample; not generalisable to the whole matrix."))]));
+  c.appendChild(el("p",{cls:"muted",text:t("errDef")+" "+t("auditMethod")+" "+t("auditPJ")}));
+  c.appendChild(table([t("pid"),t("column"),t("claim"),t("result"),t("note")],AUD.map(function(a){
+    var kind=a.result==="accurate"?"ok":(a.result==="inaccurate"?"bad":"unv");
+    return [a.paper_id,COLS[lang][a.matrix_column]||a.matrix_column,a.ai_claim,tag(tv(a.result),kind),a.note];
+  })));
+  c.appendChild(el("h3",{text:t("extra")}));
+  var ex=M.filter(function(r){ return /EDITED|CHECK/.test(r.verification_note||""); });
+  c.appendChild(table([t("pid"),t("note")],ex.map(function(r){ return [r.paper_id,r.verification_note]; })));
+}
+function renderChains(){
+  var c=document.getElementById("chainsOut"); clear(c);
+  c.appendChild(el("p",{cls:"muted",text:t("chainPJ")}));
+  CH.forEach(function(ch){
+    var box=el("article",{cls:"chain"});
+    box.appendChild(el("h3",{text:ch.chain_id+" ("+t("papers")+": "+v(ch.paper_ids)+")"}));
+    var ol=el("ol");
+    [["finding2",ch.source_finding],["interp",ch.interpretation],["decision",ch.design_decision]].forEach(function(p){
+      ol.appendChild(el("li",{},[el("strong",{text:t(p[0])+": "}),document.createTextNode(v(p[1]))]));
+    });
+    box.appendChild(ol);
+    box.appendChild(el("p",{cls:"muted",text:t("lim")+": "+v(ch.limitation)}));
+    box.appendChild(el("div",{},[el("strong",{text:t("chainVer")+": "}),vtag(ch.verification_status)]));
+    c.appendChild(box);
+  });
+}
+function pjFilters(){
+  function opts(k){ return uniq(PJ.map(function(r){return v(r[k]);})).map(function(x){return {value:x,label:tv(x)};}); }
+  fillSelect(document.getElementById("fStage"),opts("stage"),true);
+  fillSelect(document.getElementById("fTool"),opts("tool"),true);
+  fillSelect(document.getElementById("fVres"),opts("verification_result"),true);
+  fillSelect(document.getElementById("fDec"),opts("decision"),true);
+}
+function renderPJSummary(){
+  var c=document.getElementById("pjSummary"); clear(c);
+  var k=el("div",{cls:"kpis"});
+  k.appendChild(el("div",{cls:"kpi"},[el("b",{text:String(PJ.length)}),el("span",{text:t("entries")})]));
+  var dc=counts(PJ,"decision"); Object.keys(dc).sort().forEach(function(x){ k.appendChild(el("div",{cls:"kpi"},[el("b",{text:String(dc[x])}),el("span",{text:tv(x)})])); });
+  c.appendChild(k);
+  var st=counts(PJ,"stage"), to=counts(PJ,"tool");
+  c.appendChild(el("h3",{text:t("byStage")}));
+  c.appendChild(table([t("stage"),"n"],Object.keys(st).sort().map(function(x){return [x,String(st[x])];})));
+  c.appendChild(el("h3",{text:t("byTool")}));
+  c.appendChild(table([t("tool"),"n"],Object.keys(to).sort().map(function(x){return [x,String(to[x])];})));
+  var unv=PJ.filter(function(r){ return r.decision==="accepted"&&/^(not checked|not verified|)$/i.test(String(r.verification_result||"").trim()); });
+  var box=el("div",{cls:"note",role:"note"});
+  box.appendChild(el("strong",{text:t("warnAcc")+": "}));
+  box.appendChild(document.createTextNode(unv.length?unv.map(function(r){return r.entry_id+" ("+v(r.purpose)+")";}).join("; "):t("noneAcc")));
+  c.appendChild(box);
+}
+function renderJournal(){
+  var c=document.getElementById("journal"); clear(c);
+  var fs=document.getElementById("fStage").value, ft=document.getElementById("fTool").value, fr=document.getElementById("fVres").value, fd=document.getElementById("fDec").value;
+  var rows=PJ.filter(function(r){ return (!fs||v(r.stage)===fs)&&(!ft||v(r.tool)===ft)&&(!fr||v(r.verification_result)===fr)&&(!fd||v(r.decision)===fd); });
+  document.getElementById("pjCount").textContent=t("shown")+": "+rows.length+" "+t("of")+" "+PJ.length+" "+t("entries");
+  if(!rows.length){ c.appendChild(el("p",{cls:"empty",text:t("empty")})); return; }
+  c.appendChild(table(["ID",t("date"),t("stage"),t("tool"),t("purpose"),t("vr"),t("dec"),t("details")],rows.map(function(r){
+    var d=el("details"); d.appendChild(el("summary",{text:t("details")}));
+    var dl=el("dl",{cls:"kv"});
+    [["model_version","model_version"],["prompt","prompt_full"],["input_sources","input_sources"],["summary","output_summary"],["vm","verification_method"],["changes","changes_made"],["flags","issue_flags"],["datacheck","data_check_ok"]].forEach(function(p){
+      dl.appendChild(el("dt",{text:t(p[0])})); dl.appendChild(el("dd",{text:v(r[p[1]])}));
+    });
+    d.appendChild(dl);
+    var vr=v(r.verification_result), kind=vr==="accurate"?"ok":(vr==="inaccurate"?"bad":"unv");
+    return [r.entry_id,r.datetime,r.stage,r.tool,r.purpose,tag(tv(vr),kind),tv(r.decision),d];
+  })));
+}
+function renderSources(){
+  var c=document.getElementById("sources"); clear(c);
+  var ol=el("ol");
+  M.forEach(function(r){ ol.appendChild(el("li",{},[el("strong",{text:r.paper_id+" "}),document.createTextNode(v(r.citation)+" DOI: "+v(r.doi))])); });
+  c.appendChild(ol);
+  c.appendChild(el("h3",{text:t("excluded")}));
+  c.appendChild(table([t("pid"),t("cit"),"DOI",t("status"),t("note")],FT.filter(function(r){return r.status!=="full text";}).map(function(r){return [r.paper_id,r.first_author+" ("+r.year+") "+r.title,r.doi,r.status,r.note];})));
+  c.appendChild(el("h3",{text:t("tools")}));
+  var ul=el("ul"); loc(CASE,"limits").forEach(function(x){ ul.appendChild(el("li",{text:x})); }); c.appendChild(ul);
+}
+function i18n(){
+  document.documentElement.lang=lang;
+  document.getElementById("toc").setAttribute("aria-label",t("navLabel"));
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"),function(n){ n.textContent=t(n.getAttribute("data-i18n")); });
+  document.getElementById("btn-en").setAttribute("aria-pressed",String(lang==="en"));
+  document.getElementById("btn-lv").setAttribute("aria-pressed",String(lang==="lv"));
+  matrixFilters(); pjFilters();
+  renderCase(); renderFlow(); renderSearch(); renderMatrix(); renderGaps(); renderAudit(); renderChains(); renderPJSummary(); renderJournal(); renderSources();
+}
+document.getElementById("btn-en").addEventListener("click",function(){ lang="en"; i18n(); });
+document.getElementById("btn-lv").addEventListener("click",function(){ lang="lv"; i18n(); });
+["fYear","fMethod","fData","fVer"].forEach(function(id){ document.getElementById(id).addEventListener("change",renderMatrix); });
+document.getElementById("fLimit").addEventListener("input",renderMatrix);
+["fStage","fTool","fVres","fDec"].forEach(function(id){ document.getElementById(id).addEventListener("change",renderJournal); });
+i18n();
+window.addEventListener("beforeprint",function(){ Array.prototype.forEach.call(document.querySelectorAll("details"),function(d){ d.setAttribute("open",""); }); });
+})();
+</script>
+</body>
+</html>
